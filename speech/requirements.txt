@@ -1,0 +1,8 @@
+# For the Python that instance.json's speech.python names (versions in use on 12-16-26).
+faster-whisper==1.2.1
+av==16.1.0          # not newer: 12-16-26, a fresh install took a later one and faster-whisper 1.2.1 could not open a recording with it
+ctranslate2==4.8.5
+numpy==2.5.4
+# With an NVIDIA card (leave these out for device "cpu"):
+nvidia-cublas-cu12==12.9.3.13
+nvidia-cudnn-cu12==9.28.0.42

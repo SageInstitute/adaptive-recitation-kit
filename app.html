@@ -1,0 +1,991 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Recitation</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<meta name="theme-color" content="#2b6150" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#151716" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Recitation">
+<style>
+  /* Redrawn 12-15-26. One thing to do on each screen, set
+     large; what is not needed now is folded or in a menu; a word is kept only where its absence would leave a press unclear. */
+  :root { color-scheme: light dark;
+    --bg: #f6f5f1; --ink: #1c1d1b; --mute: #74756f; --line: #e3e2db; --card: #ffffff; --accent: #2b6150; --soft: #e4eee9; --warn: #94600f; --warnsoft: #f8eeda; --bad: #a5432f; --badsoft: #f8e6e1;
+    --ui: system-ui, -apple-system, "Segoe UI", sans-serif; --read: Georgia, "Iowan Old Style", "Palatino Linotype", serif; }
+  @media (prefers-color-scheme: dark) { :root { --bg: #151716; --ink: #e9e8e3; --mute: #989a93; --line: #2b2e2c; --card: #1e2120; --accent: #86c5ae; --soft: #22332c; --warn: #dfac5b; --warnsoft: #352b18; --bad: #e8917c; --badsoft: #3a231d; } }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink); font: 16px/1.5 var(--ui); -webkit-text-size-adjust: 100%; }
+  #app { height: 100%; }
+  header { display: flex; gap: .6rem; align-items: center; padding: .7rem 1.2rem; min-height: 3.4rem; }
+  header .t { font-weight: 600; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  main { max-width: 44rem; margin: 0 auto; padding: .4rem 1.2rem 7rem; }
+  h1 { font-size: 1.75rem; line-height: 1.2; letter-spacing: -.015em; margin: .4rem 0 .3rem; font-weight: 650; }
+  h2 { font-size: 1.05rem; margin: 2.2rem 0 .6rem; font-weight: 620; } h3 { font-size: .82rem; color: var(--mute); margin: 1.6rem 0 .4rem; font-weight: 600; }
+  p { margin: .6rem 0; } .meta { color: var(--mute); font-size: 14px; } .warn { color: var(--warn); }
+  button { font: 500 15px/1.2 var(--ui); min-height: 2.6rem; padding: .5rem 1rem; border: 0; border-radius: 11px; background: color-mix(in srgb, var(--ink) 7%, transparent); color: var(--ink); cursor: pointer; }
+  button:hover { background: color-mix(in srgb, var(--ink) 12%, transparent); } button:focus-visible, a:focus-visible, summary:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+  dialog button:focus:not(:focus-visible) { outline: none; }
+  button.go { background: var(--accent); color: #fff; font-weight: 600; } button.go:hover { background: color-mix(in srgb, var(--accent) 88%, #000); } button:disabled { opacity: .42; cursor: default; }
+  @media (prefers-color-scheme: dark) { button.go { color: #0f1c17; } }
+  button.text, a { background: none; color: var(--accent); text-decoration: none; cursor: pointer; } button.text { padding: .4rem .5rem; } button.text:hover { text-decoration: underline; background: none; }
+  button.icon { width: 2.6rem; padding: 0; display: inline-grid; place-items: center; background: none; flex: none; } button.icon:hover { background: color-mix(in srgb, var(--ink) 8%, transparent); } svg { display: block; }
+  input, select, textarea { font: 16px/1.4 var(--ui); padding: .55rem .75rem; border: 1px solid var(--line); border-radius: 11px; background: var(--card); color: var(--ink); max-width: 100%; }
+  .card0, .row { background: var(--card); border-radius: 14px; padding: .85rem 1rem; margin: 0 0 .5rem; }
+  .row { display: flex; gap: .7rem; flex-wrap: wrap; align-items: center; } .row .grow, .grow { flex: 1 1 12rem; min-width: 0; overflow-wrap: anywhere; } .acts { display: flex; gap: .4rem; flex-wrap: wrap; align-items: center; }
+  .note { background: var(--soft); border-radius: 12px; padding: .7rem .9rem; margin: .6rem 0; font-size: 15px; white-space: pre-wrap; }
+  .chips { display: flex; gap: .4rem; flex-wrap: wrap; align-items: center; } .chips button.on, button.on { background: var(--soft); color: var(--accent); font-weight: 600; }
+  .waiting { color: var(--mute); } .push { margin-left: auto; }
+  table { border-collapse: collapse; width: 100%; font-size: 14px; } td, th { text-align: left; padding: .5rem .5rem .5rem 0; border-bottom: 1px solid var(--line); vertical-align: top; } th { color: var(--mute); font-weight: 500; }
+  details > summary { cursor: pointer; list-style: none; } details > summary::-webkit-details-marker { display: none; }
+  details.more > summary { color: var(--accent); font-weight: 500; padding: .7rem 0; } details.more > summary::after { content: " \203A"; } details.more[open] > summary::after { content: " \2039"; }
+  .bar { height: 8px; border-radius: 9px; background: color-mix(in srgb, var(--ink) 9%, transparent); overflow: hidden; display: flex; } .bar i { background: var(--accent); } .bar i + i { opacity: .32; }
+  /* home */
+  .set { display: block; width: 100%; text-align: left; background: var(--card); border-radius: 16px; padding: 1.05rem 1.15rem; margin: 0 0 .6rem; font-weight: 400; } .set:hover { background: var(--card); box-shadow: 0 0 0 2px var(--accent); }
+  /* getting ready (12-17-26): what is still being prepared, so a set never looks whole while it is not */
+  .prep { background: var(--card); border-radius: 16px; padding: .85rem 1.05rem .5rem; margin: 1rem 0 .4rem; } .prep h2 { margin: 0 0 .15rem; } .prep > .meta { margin: 0 0 .5rem; }
+  .prep .row { display: flex; align-items: center; gap: .7rem; padding: .55rem 0; border-top: 1px solid var(--line); } .prep .row:first-of-type { border-top: 0; }
+  .prep .row .name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .prep .st { text-align: right; font-size: 14px; color: var(--mute); white-space: nowrap; } .prep .st.now { color: var(--accent); font-weight: 600; }
+  .prep .bar { height: 5px; margin-top: .3rem; min-width: 7rem; } .set .ready { display: block; margin-top: .5rem; font-size: 14px; color: var(--warn); }
+  .set .top { display: flex; gap: .8rem; align-items: baseline; margin-bottom: .55rem; } .set b { font-size: 1.12rem; font-weight: 620; } .set .push { white-space: nowrap; } .set.old { opacity: .72; }
+  /* a set */
+  .hero { display: flex; align-items: baseline; gap: 1rem; } .hero button { white-space: nowrap; }
+  .start { width: 100%; min-height: 3.9rem; font-size: 1.2rem; border-radius: 16px; margin: 1.1rem 0 .5rem; } .two { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; } .two button { min-height: 3.1rem; background: var(--card); }
+  .kinds { display: grid; grid-template-columns: repeat(auto-fill, minmax(9.2rem, 1fr)); gap: .5rem; } .kinds button { background: var(--card); text-align: left; padding: .9rem 1rem; border-radius: 14px; } .kinds small { display: block; color: var(--mute); font-weight: 400; font-size: 13.5px; margin-top: .25rem; }
+  .unit { background: var(--card); border-radius: 14px; margin: 0 0 .4rem; } .unit > summary { display: flex; align-items: center; gap: .8rem; padding: .75rem 1rem; min-height: 3.3rem; } .unit .n { font-weight: 620; min-width: 2.1rem; color: var(--accent); } .unit .name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .unit[open] .name { white-space: normal; } .unit .in { padding: 0 1rem .9rem 3.9rem; } .unit .in .meta { margin: 0 0 .6rem; }
+  .keyrow { display: grid; grid-template-columns: 1fr 1fr; gap: .25rem .4rem; margin: 0 0 .7rem; } .keyrow .meta { grid-column: 1 / -1; }
+  .drop { border: 1.5px dashed color-mix(in srgb, var(--ink) 22%, transparent); border-radius: 16px; padding: 1.2rem; text-align: center; margin: .4rem 0; } .drop.over { border-color: var(--accent); background: var(--soft); }
+  .pickrow { display: grid; grid-template-columns: minmax(0, 1fr) auto auto auto; gap: .4rem; align-items: center; background: var(--card); border-radius: 12px; padding: .4rem .4rem .4rem .9rem; margin: 0 0 .35rem; } .pickrow > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .pickrow select { border: 0; background: color-mix(in srgb, var(--ink) 6%, transparent); padding: .45rem .5rem; font-size: 15px; }
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(8.6rem, 1fr)); gap: .5rem; margin: 1rem 0; } .stats div { background: var(--card); border-radius: 14px; padding: .9rem 1rem; color: var(--mute); font-size: 14px; } .stats b { display: block; font-size: 1.7rem; line-height: 1.15; color: var(--ink); font-weight: 620; letter-spacing: -.02em; }
+  dialog { border: 0; border-radius: 18px; background: var(--bg); color: var(--ink); padding: 1.3rem; width: min(27rem, calc(100vw - 2rem)); box-shadow: 0 20px 70px rgba(0,0,0,.3); } dialog::backdrop { background: rgba(0,0,0,.38); } dialog h2 { margin-top: 0; } dialog h3:first-of-type { margin-top: .3rem; }
+  /* the session: the question is the page */
+  .wrap { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto; height: 100%; } .wrap.pic { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .wrap header, .wrap footer { grid-column: 1 / -1; } .wrap header { gap: .4rem; } #talk { grid-row: 2; grid-column: 1; overflow-y: auto; padding: 1rem 1.4rem 1.4rem; } .wrap footer { grid-row: 3; padding: .5rem 1.2rem calc(1rem + env(safe-area-inset-bottom)); }
+  .turn, .ask { max-width: 42rem; margin-left: auto; margin-right: auto; }
+  #slide { display: none; grid-row: 2; grid-column: 2; overflow: hidden; align-items: center; justify-content: center; padding: .6rem 1.4rem .6rem .2rem; } .wrap.pic #slide { display: flex; } #slide img { max-width: 100%; max-height: 100%; border-radius: 12px; cursor: zoom-in; } #slide img.big { position: fixed; inset: 0; margin: auto; z-index: 30; max-width: 96vw; max-height: 94vh; box-shadow: 0 0 0 100vmax rgba(0,0,0,.72); cursor: zoom-out; border-radius: 6px; }
+  .turn { margin-bottom: 1.2rem; white-space: pre-wrap; overflow-wrap: anywhere; font: 17px/1.55 var(--read); } .turn.old { opacity: .5; } .turn.old:hover { opacity: 1; }
+  .turn.learner { background: var(--soft); border-radius: 16px 16px 4px 16px; padding: .6rem .95rem; width: fit-content; margin-right: max(0px, calc((100% - 42rem) / 2)); max-width: min(34rem, 88%); } .turn.waiting { font: 15px/1.5 var(--ui); display: flex; align-items: center; gap: .8rem; }
+  .cid { display: block; font: 500 13px/1.4 var(--ui); color: var(--mute); margin: .5rem 0 .25rem; } .q { display: block; font: 600 1.42rem/1.36 var(--read); letter-spacing: -.005em; } .turn .small { font: 14px/1.5 var(--ui); color: var(--mute); }
+  .mark { display: inline-block; font: 650 14px/1 var(--ui); border-radius: 99px; padding: .42rem .8rem; background: var(--soft); color: var(--accent); } .turn .mark { display: table; margin-bottom: .55rem; } .mark.partly { background: var(--warnsoft); color: var(--warn); } .mark.no { background: var(--badsoft); color: var(--bad); }
+  details.ref { font: 14px/1.5 var(--ui); } details.ref > summary { display: inline-block; color: var(--mute); padding: .15rem 0; border-bottom: 1px solid var(--line); } details.ref > div { margin-top: .5rem; color: var(--mute); }
+  .ask { position: relative; } .ask textarea { display: block; width: 100%; height: 3.5rem; resize: none; padding: .9rem 3.6rem .6rem 1.1rem; border-radius: 18px; } #send { position: absolute; right: .45rem; top: .45rem; width: 2.6rem; height: 2.6rem; min-height: 0; padding: 0; display: grid; place-items: center; border-radius: 13px; }
+  .under { max-width: 42rem; margin: .5rem auto 0; display: flex; gap: .35rem; flex-wrap: wrap; align-items: center; min-height: 2.5rem; } .under button { min-height: 2.4rem; padding: .4rem .85rem; font-size: 14.5px; background: none; color: var(--mute); } .under button:hover { color: var(--ink); } .under button.on { background: var(--soft); color: var(--accent); } .under .go { background: var(--accent); color: #fff; } .under .sure { display: none; } .writing .under .sure { display: inline-block; }
+  .quiz { max-width: 42rem; margin: 0 auto; display: grid; gap: .45rem; } .quiz button { background: var(--card); text-align: left; padding: .8rem 1.1rem; font: 17px/1.4 var(--read); border-radius: 14px; } .quiz button:hover { box-shadow: 0 0 0 2px var(--accent); background: var(--card); }
+  .quiz button.on { box-shadow: 0 0 0 2px var(--accent); background: var(--soft); color: var(--ink); font-weight: 400; }
+  .ci { background: var(--card); border-radius: 14px; padding: 1rem 1.1rem; margin: 0 0 .6rem; } .ci .cp { font: 17px/1.5 var(--read); } .ci .cp b { font: 600 15px var(--ui); color: var(--accent); margin-right: .3rem; } .ci.ok { opacity: .72; } .ci .quiz button { background: color-mix(in srgb, var(--ink) 5%, transparent); }
+  .dk { margin: 0 0 1.8rem; } .dk img { width: 100%; border-radius: 12px; border: 1px solid var(--line); } .dk .dt { white-space: pre-wrap; overflow-wrap: anywhere; font: 16.5px/1.55 var(--read); margin-top: .7rem; }
+  [hidden] { display: none !important; }
+  #use { font-size: 13.5px; color: var(--mute); white-space: nowrap; } #menu .list button { display: block; width: 100%; text-align: left; background: var(--card); margin-bottom: .35rem; min-height: 3rem; } #menu dl { display: grid; grid-template-columns: auto 1fr; gap: .35rem 1rem; font-size: 14px; margin: .4rem 0 0; } #menu dt { color: var(--mute); } #menu dd { margin: 0; }
+  .gate { max-width: 30rem; margin: 8vh auto 0; text-align: center; } .gate .go { min-height: 3.4rem; padding: 0 2rem; font-size: 1.08rem; margin: .8rem 0; } .gate .row { text-align: left; }
+  @media (prefers-color-scheme: dark) { .under .go { color: #0f1c17; } }
+  /* a half-screen window, and a phone: the slide over the talk */
+  @media (max-width: 1100px) { .wrap.pic { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto minmax(0, 1fr) auto; } .wrap.pic #slide { grid-row: 2; grid-column: 1; height: 31vh; padding: 0 1rem .4rem; } .wrap.pic #talk { grid-row: 3; } .wrap.pic footer { grid-row: 4; } }
+  @media (max-width: 820px) {
+    header { padding: .4rem .7rem; } main { padding: .2rem 1rem 6rem; } h1 { font-size: 1.5rem; } .unit .in { padding-left: 1rem; } .pickrow { grid-template-columns: minmax(0, 1fr) auto; } .pickrow > span { grid-column: 1 / -1; padding-top: .3rem; }
+    .wrap.pic #slide { height: 25vh; } #talk { padding: .6rem 1rem 1rem; } .wrap footer { padding: .3rem .7rem calc(.5rem + env(safe-area-inset-bottom)); } .q { font-size: 1.24rem; } .wrap header .t { display: none; }
+    .wrap.kb #slide, .wrap.kb #use { display: none; } .wrap.kb.pic { grid-template-rows: auto minmax(0, 1fr) auto; } .wrap.kb.pic #talk { grid-row: 2; } .wrap.kb.pic footer { grid-row: 3; } .wrap.kb header { min-height: 2.7rem; padding: 0 .7rem; }
+    .wf-radio-frame:not([hidden]) { top: 64px; bottom: auto !important; right: 10px !important; width: calc(100vw - 20px) !important; height: min(470px, calc(100vh - 84px)) !important; }
+  }
+  /* Radio's own button: out of the way of the answer box, and in the session's header line */
+  body.sitting .wf-radio-btn { top: 9px; bottom: auto !important; right: 7.6rem !important; min-height: 34px !important; padding: 4px 12px !important; font-size: 13px !important; max-width: 30vw !important; box-shadow: none !important; }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+const $ = s => document.querySelector(s), app = $('#app');
+// THE PAGE UNDER A PATH:
+// a door may serve the Kit at /kit/ and hand the app the path with /kit taken off. Every address the page asks for
+// starts from where the page itself was opened: '' at the root, '/kit' under that door.
+const B = location.pathname.replace(/\/+$/, '');
+// THE KIT OPENS WHERE RADIO CAN PLAY. The Kit answers at three addresses and Radio's panel can
+// play music at one of them, the address it shares with Radio itself. A bookmark or an old tab at another address is
+// sent there, once that address is seen to answer; where it does not answer, the page stays put for the rest of the
+// tab's life. Only the live Kit's own addresses do this (its port, or a door's /kit path), never a copy on another port.
+// Where Radio lives comes from instance.json's "radio" (12-17-26: the Kit on the box has none, so it stays where it was opened).
+const RADIO_HOME = '__RADIO_HOME__';
+if (RADIO_HOME && location.origin !== RADIO_HOME && (location.port === '8921' || /^\/kit(\/|$)/.test(location.pathname)) && !/[?&]stay\b/.test(location.search)) {
+  let stay = false; try { stay = !!sessionStorage.getItem('kit-stay'); } catch (e) {}
+  if (!stay) {
+    const c = new AbortController(); setTimeout(() => c.abort(), 2500);
+    fetch(RADIO_HOME + '/kit/api/home', {mode: 'no-cors', signal: c.signal})
+      .then(() => location.replace(RADIO_HOME + '/kit/' + location.hash))
+      .catch(() => { try { sessionStorage.setItem('kit-stay', '1'); } catch (e) {} });
+  }
+}
+const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const day = d => { if (!d) return ''; const [y, m, dd] = d.split('-'); return `${m}/${dd}/${y}`; };
+const clock = t => { const d = new Date(t * 1000); let h = d.getHours(); const ap = h < 12 ? 'AM' : 'PM'; h = h % 12 || 12; return `${h}:${String(d.getMinutes()).padStart(2, '0')} ${ap}`; };
+const pct = x => x == null ? 'not known' : Math.round(100 * x) + '%';
+const plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
+async function api(path, body, raw) {
+  const r = await fetch(B + path, body === undefined ? {} : {method: 'POST', body: raw ? body : JSON.stringify(body)});
+  const d = await r.json().catch(() => ({error: 'The app did not answer.'}));
+  if (!r.ok && !d.error) d.error = 'The app did not answer.';
+  return d;
+}
+function when(days) { return days == null ? '' : days === 0 ? 'Today' : days === 1 ? 'Tomorrow' : days > 1 ? `${days} days` : 'Past'; }
+const ICON = {back: 'M15 5l-7 7 7 7', more: 'M5 12h.01M12 12h.01M19 12h.01', up: 'M12 19V5M6 11l6-6 6 6', flag: 'M6 21V4h11l-2 4 2 4H6', pause: 'M9 6v12M15 6v12', play: 'M8 5l11 7-11 7z', x: 'M6 6l12 12M18 6L6 18'};
+const icon = n => `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${n === 'more' ? 3.2 : 2}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${ICON[n]}"/></svg>`;
+const bar = s => s && s.size ? `<div class="bar" role="img" aria-label="${s.right_now} of ${s.size} cards right, ${s.seen} seen"><i style="width:${100 * s.right_now / s.size}%"></i><i style="width:${100 * (s.seen - s.right_now) / s.size}%"></i></div>` : '';
+let timer = null;
+function go(h) { location.hash = h; }
+window.addEventListener('hashchange', route);
+function route() {
+  clearInterval(timer); timer = null; document.body.classList.remove('sitting');
+  const p = location.hash.replace(/^#\/?/, '').split('/');
+  if (p[0] && p[0] !== 'session') app.innerHTML = '<header></header><main><p class="waiting">Opening…</p></main>';
+  if (p[0] === 'set' && p[1]) return viewSet(p[1]);
+  if (p[0] === 'session' && p[1]) return viewSession(p[1], p[2]);
+  if (p[0] === 'progress' && p[1]) return viewProgress(p[1]);
+  if (p[0] === 'map' && p[1]) return viewMap(p[1]);
+  if (p[0] === 'past' && p[1]) return viewPast(p[1], p[2] ? decodeURIComponent(p[2]) : null);
+  if (p[0] === 'labels' && p[1]) return viewLabels(p[1]);
+  if (p[0] === 'label' && p[1]) return viewLabel(p[1], p[2] ? decodeURIComponent(p[2]) : null);
+  if (p[0] === 'problems' && p[1]) return viewProblems(p[1], p[2]);
+  if (p[0] === 'mock' && p[1]) return viewMock(p[1], p[2]);
+  if (p[0] === 'essays' && p[1]) return viewEssays(p[1], p[2]);
+  if (p[0] === 'check' && p[2]) return viewCheck(p[1], p[2]);
+  if (p[0] === 'deck' && p[2]) return viewDeck(p[1], p[2]);
+  viewHome();
+}
+function shell(title, back, inner, right) {
+  app.innerHTML = `<header>${back ? `<button class="icon" id="back" aria-label="Back to ${esc(back[0])}">${icon('back')}</button>` : ''}<span class="t">${back ? esc(title || '') : 'Recitation'}</span><span class="push"></span>${right || ''}</header><main>${inner}</main>`;
+  if (back) $('#back').onclick = () => go(back[1]);
+}
+
+/* ---------- home ---------- */
+async function viewHome() {
+  const d = await api('/api/home');
+  if (d.error) return shell('', null, `<p class="warn">${esc(d.error)}</p>`);
+  const tile = s => `<button class="set${s.days < 0 ? ' old' : ''}" data-id="${s.id}"><span class="top"><b>${esc(s.name)}</b><span class="meta">${esc(s.course)}</span><span class="meta push">${s.open ? 'In progress' : s.days < 0 ? '' : when(s.days)}</span></span>${s.tally && s.tally.size ? bar(s.tally) : '<span class="meta">No cards yet</span>'}${s.preparing && !(s.days < 0) ? `<span class="ready">${esc(prepLine(s.preparing))}</span>` : ''}</button>`;
+  const up = d.sets.filter(s => !(s.days < 0)).sort((a, b) => (a.days ?? 9999) - (b.days ?? 9999)), old = d.sets.filter(s => s.days < 0).sort((a, b) => b.days - a.days);
+  const form = `<dialog id="new"><h2>New set</h2><p><input id="nname" placeholder="Name" style="width:100%"></p><p><input id="ncourse" list="courses" placeholder="Subject" style="width:100%"><datalist id="courses">${d.courses.map(c => `<option value="${esc(c)}">`).join('')}</datalist></p><p><label class="meta">When is it? <input id="nexam" type="date"></label></p><p id="nerr" class="warn"></p><div class="acts"><button class="go" id="nmake">Create</button><button id="nno">Cancel</button></div></dialog>`;
+  shell('', null, (up.length ? up.map(tile).join('') : old.length ? '' : '<h1>What are you studying?</h1>') + `<p><button class="${up.length ? '' : 'go'}" id="nopen">New set</button></p>` + (old.length ? `<h2>Past</h2>${old.map(tile).join('')}` : '') + form);
+  document.querySelectorAll('.set').forEach(b => b.onclick = () => go('/set/' + b.dataset.id));
+  $('#nopen').onclick = () => $('#new').showModal(); $('#nno').onclick = () => $('#new').close();
+  $('#nmake').onclick = async () => {
+    const r = await api('/api/new', {course: $('#ncourse').value.trim(), name: $('#nname').value.trim(), exam: $('#nexam').value});
+    if (r.error) $('#nerr').textContent = r.error; else { $('#new').close(); go('/set/' + r.id); }
+  };
+}
+
+/* ---------- one set: what it holds, what to add, what to do ---------- */
+let picked = [];
+const ASK = {recall: 'Recall', choose: 'Which one applies', case: 'Judge a case', compare: 'Tell two apart', work: 'Calculate'};
+const KIND = {slides: 'Slides', transcript: 'Transcript', reading: 'Reading', syllabus: 'Syllabus', notes: 'Notes', recording: 'Recording', past: 'Past questions'};
+// a lecture's name, out of its file's name
+const titleOf = u => { const f = (u.file || u.slides || u.transcript || '').replace(/\.[^.]+$/, '').replace(/\s*[—–-]\s*(slides|transcript|notes)\b.*$/i, '').replace(new RegExp('^' + u.unit + '\\b[\\s—–-]*'), '').replace(/\b\d{4}-\d\d-\d\d\b[\s—–-]*/g, '').replace(/\s*\(\s*\d+\s*\)/g, '').trim(); return f || (u.kind === 'reading' ? 'Reading' : 'Lecture'); };
+const proc = u => { const p = u.process; return p && p.recordings.length ? p : null; };
+const done = p => p && p.state && p.state.stage === 'done' && p.fresh;
+// the one thing a lecture or reading is waiting for, or nothing
+function nextFor(u) {
+  const p = proc(u), can = u.kind === 'reading' ? u.readable : u.slide_text || u.transcript;
+  if (p && p.busy) return ['', (p.state && p.state.stage) || 'Processing'];
+  if (p && !done(p) && !u.transcript) return ['process', 'Transcribe'];
+  if (u.look && !can) return ['look', 'Read it'];
+  if (!u.cards && can) return ['make', 'Make cards'];
+  return null;
+}
+function guess(name) {
+  const n = name.toLowerCase(), e = n.split('.').pop();
+  if (['m4a','mp3','wav','mp4','aac','mov','m4v','webm'].includes(e)) return 'recording';
+  if (n.includes('syllabus')) return 'syllabus';
+  if (['vtt','srt'].includes(e) || n.includes('transcript')) return 'transcript';
+  if (['pptx','ppt','key'].includes(e) || /slides?|lecture|deck|week\s*\d/.test(n)) return 'slides';
+  if (n.includes('notes')) return 'notes';
+  return e === 'pdf' ? 'reading' : 'notes';
+}
+// what a set still waits for, said in one short line (home) and laid out row by row (the set)
+const MIN = m => m >= 60 ? `${Math.floor(m / 60)} h ${m % 60 ? (m % 60) + ' min' : ''}`.trim() : `${m} min`;
+function prepLine(p) {
+  const L = p.lectures || [], now = L.find(x => x.state === 'working'), q = L.filter(x => x.state === 'queued' || x.state === 'waiting').length, ready = L.filter(x => x.state === 'ready').length, bad = L.filter(x => x.state === 'failed').length, more = (p.pictures || []).length + (p.questions || []).length;
+  const parts = [now && `${now.unit} ${now.doing.toLowerCase()}`, q && `${q} in line`, ready && `${ready} ready to add`, bad && `${bad} stopped`, more && `${plural(more, 'file')} to read`].filter(Boolean);
+  return 'Getting ready: ' + parts.join(', ');
+}
+function prepRow(x) {
+  const st = x.state === 'working' ? `<span class="st now">${esc(x.doing)}${x.heard ? ` · ${x.heard[0]} of ${MIN(x.heard[1])}` : x.part ? ` · part ${x.part[0]} of ${x.part[1]}` : ''}<div class="bar"><i style="width:${Math.round(100 * (x.step - 1 + (x.heard ? x.heard[0] / Math.max(1, x.heard[1]) : x.part ? (x.part[0] - 1) / x.part[1] : .5)) / x.steps)}%"></i></div></span>`
+    : x.state === 'queued' ? '<span class="st">In line</span>'
+    : x.state === 'waiting' ? `<span class="st" title="${esc(x.detail)}">Waiting</span>`
+    : x.state === 'failed' ? `<button data-process="${esc(x.unit)}" title="${esc(x.detail)}">Try again</button>`
+    : `<button class="go" data-bring="${esc(x.unit)}">Add</button>`;
+  return `<div class="row"><span class="n">${esc(x.unit)}</span><span class="name">${esc(x.title || 'Lecture')}${x.state === 'failed' ? `<br><span class="meta warn">${esc(x.detail)}</span>` : ''}</span>${st}</div>`;
+}
+function prepBlock(p) {
+  if (!p) return '';
+  const L = p.lectures || [], left = L.filter(x => x.state !== 'ready').length;
+  return `<div class="prep"><h2>Getting ready</h2><p class="meta">${left ? 'Cards and practice cover only what is ready.' : 'Add these to study them.'}</p>${L.map(prepRow).join('')}`
+    + (p.pictures || []).map(r => `<div class="row"><span class="n">${esc(r.unit)}</span><span class="name">${esc(r.file)}</span><button data-look="${esc(r.unit)}">Read pictures</button></div>`).join('')
+    + ((p.questions || []).length ? `<div class="row"><span class="name">Past questions<br><span class="meta">${plural(p.questions.length, 'file')} not read yet</span></span><button data-go="past">Read questions</button></div>` : '') + '</div>';
+}
+async function viewSet(id, said) {
+  const d = await api(`/api/set/${id}/about`);
+  if (d.error) return shell('', ['all sets', '/'], `<p class="warn">${esc(d.error)}</p>`);
+  const lectures = d.units.filter(u => u.kind === 'lecture'), cards = d.units.reduce((a, u) => a + u.cards, 0), T = d.tally || {size: 0};
+  const working = d.jobs.some(j => j.state === 'working'), processing = d.units.some(u => u.process && u.process.busy);
+  const days = d.exam ? Math.round((new Date(d.exam + 'T12:00') - new Date(new Date().toDateString() + ' 12:00')) / 864e5) : null;
+  let h = `<div class="hero"><h1>${esc(d.name)}</h1><span class="push"></span><button class="text" id="opt1">${d.exam ? (days < 0 ? 'Exam past' : days ? (days === 1 ? 'Tomorrow' : `In ${days} days`) : 'Today') : 'Set a date'}</button></div>`;
+  if (said) h += `<div class="note">${esc(said)}</div>`;
+  if (cards) h += `<button id="prog" class="text" style="width:100%;text-align:left;padding:.3rem 0 .2rem;text-decoration:none">${bar(T)}<span class="meta" style="display:flex;margin-top:.5rem"><span>${T.right_now || 0} of ${T.size} right</span><span class="push">Progress ›</span></span></button>
+    <button class="go start" data-m="study">${d.open ? 'Continue' : 'Study'}</button><div class="two"><button data-m="learn" title="Taught one card at a time">Learn</button><button data-m="ponder" title="Talk it through with your sources">Ponder</button></div><div id="pickunit"></div>`;
+  h += prepBlock(d.preparing);
+  const H = d.has, kinds = [H.past && ['mock', 'Mock exam', plural(H.past, 'question')], d.sums && ['problems', 'Problems', 'New numbers each time'], H.labels && ['labels', 'Label', plural(H.labels, 'picture')], H.essays && ['essays', 'Essays', plural(H.essays, 'prompt')]].filter(Boolean);
+  if (cards && kinds.length) h += `<h2>Practice</h2><div class="kinds">${kinds.map(k => `<button data-go="${k[0]}">${k[1]}<small>${k[2]}</small></button>`).join('')}</div>`;
+  h += `<div class="hero"><h2>${d.units.length ? 'Material' : 'Add what you have'}</h2><span class="push"></span>${d.syllabus ? '<button class="text" data-go="map">By week</button>' : ''}</div>`;
+  const WORK = {cards: 'Making cards for', follow: 'Following the slides of', look: 'Reading the pictures of', grader: 'Checking', problems: 'Writing problems for', check: 'Writing the check for', marking: 'Marking the check for'};
+  d.jobs.forEach((j, n) => {
+    if (j.state === 'working') h += `<div class="note"><b>${WORK[j.what] ? WORK[j.what] + ' ' + esc(j.unit) : esc(j.line || j.unit)}…</b>${j.note ? '\n' + esc(j.note) : ''}\nYou can leave this page.</div>`;
+    else if (n === d.jobs.length - 1 && Date.now() / 1000 - j.t - (j.took || 0) < 900) { const s = String(j.note || '').split('\n'); h += `<div class="note">${esc(s[0])}${s.length > 1 ? `<details class="ref"><summary>Details</summary><div>${esc(s.slice(1).join('\n'))}</div></details>` : ''}</div>`; }
+  });
+  // words every file of the course repeats say nothing about which lecture this is
+  const segs = d.units.map(u => titleOf(u).split(/\s+[—–]\s+/)), common = s => segs.filter(x => x.includes(s)).length > 1, name = n => segs[n].filter(s => !common(s) && !/^\d{1,4}$/.test(s)).join(' — ') || segs[n].find(s => !/^\d{1,4}$/.test(s)) || 'Lecture';
+  d.units.forEach((u, un) => {
+    const p = proc(u), nx = nextFor(u), can = u.kind === 'reading' ? u.readable : u.slide_text || u.transcript, b = (k, w, off) => `<button data-${k}="${esc(u.unit)}"${off ? ' disabled' : ''}>${w}</button>`;
+    const has = u.kind === 'reading' ? [u.readable ? '' : 'This file has no text to read.'] : [u.slide_text ? plural(u.slide_text, 'slide') : 'no slides', u.transcript ? 'transcript' + (u.length ? ' ' + u.length.split(',')[0] : '') : u.recording ? 'a recording, not transcribed' : 'no transcript', u.notes ? 'your notes' : ''];
+    h += `<details class="unit"><summary><span class="n">${esc(u.unit)}</span><span class="name">${esc(name(un))}</span>${nx ? (nx[0] ? `<button class="go" data-${nx[0]}="${esc(u.unit)}"${working ? ' disabled' : ''}>${nx[1]}</button>` : `<span class="meta">${esc(nx[1])}…</span>`) : `<span class="meta">${u.cards ? plural(u.cards, 'card') : ''}</span>`}</summary>
+      <div class="in"><p class="meta">${esc(has.filter(Boolean).join(' · '))}${p && p.state && p.state.stage === 'failed' ? ` · <span class="warn">${esc(p.state.error || 'Transcribing stopped.')}</span>` : ''}${p && p.state && p.state.why ? ' · ' + esc(p.state.why) : ''}</p>
+      <div class="acts">${can ? b('make', u.cards ? 'Make more cards' : 'Make cards', working) : ''}${u.look ? b('look', `Read ${plural(u.look, 'picture page')}`, working) : ''}${p && (!nx || nx[0] !== 'process') ? b('process', p.state ? 'Transcribe again' : 'Transcribe', p.busy) : ''}${u.deck ? b('deck', 'Read the deck') : ''}${can || u.check ? b('check', !u.check ? 'Knowledge check' : u.check.passed ? 'Check passed' : u.check.score ? `Check: ${u.check.score[0]} of ${u.check.score[1]}` : 'Check started') : ''}${u.can_follow ? b('follow', u.followed ? 'Match to slides again' : 'Match to slides', working) : ''}</div></div></details>`;
+  });
+  d.loose_readings.forEach(n => { h += `<div class="unit"><div style="display:flex;align-items:center;gap:.8rem;padding:.75rem 1rem"><span class="name">${esc(n)}</span><button class="go" data-read="${esc(n)}"${working ? ' disabled' : ''}>Make cards</button></div></div>`; });
+  if (!d.preparing) (d.course_lectures || []).forEach(c => { h += `<div class="unit"><div style="display:flex;align-items:center;gap:.8rem;padding:.75rem 1rem"><span class="n">${esc(c.unit)}</span><span class="name meta">Transcribed, not in this set</span><button data-bring="${esc(c.unit)}">Add</button></div></div>`; });
+  h += `<div class="drop" id="drop"><button class="${d.units.length ? '' : 'go'}" id="choose">Add files</button> <button class="text" id="choosedir">a folder</button><input id="files" type="file" multiple hidden><input id="dir" type="file" webkitdirectory multiple hidden><div class="meta" style="margin-top:.5rem">Slides, readings, notes, recordings. Or drop them here.</div></div><div id="picked"></div>
+    <div class="chips"><button class="text" data-go="past">Past exams</button><button class="text" data-go="labels">Pictures to label</button><button class="text" data-go="essays">Essay questions</button></div>`;
+  h += `<dialog id="opts"><h3>Exam date</h3><input id="exam" type="date" value="${d.exam || ''}"><h3>Pace</h3><div class="chips"><button data-pace="0" class="${d.crash ? '' : 'on'}">Full</button><button data-pace="1" class="${d.crash ? 'on' : ''}">Crash course</button></div><p class="meta">A crash course asks each card once, most likely first.</p>
+    <h3>The exam asks me to</h3><div class="chips" id="asks">${Object.keys(ASK).map(k => `<button data-ask="${k}" class="${d.asks.includes(k) ? 'on' : ''}">${ASK[k]}</button>`).join('')}</div><p class="meta">Leave blank if you don’t know.</p><p><button class="go" id="optx">Done</button></p></dialog>`;
+  shell(d.course, ['all sets', '/'], h, `<button class="icon" id="opt2" aria-label="Settings">${icon('more')}</button>`);
+  const opts = $('#opts'); let dirty = false;
+  $('#opt1').onclick = $('#opt2').onclick = () => opts.showModal(); $('#optx').onclick = () => opts.close(); opts.onclose = () => { if (dirty) viewSet(id); };
+  document.querySelectorAll('[data-pace]').forEach(b => b.onclick = async () => { await api(`/api/set/${id}/crash`, {on: b.dataset.pace === '1'}); dirty = true; document.querySelectorAll('[data-pace]').forEach(x => x.classList.toggle('on', x === b)); });
+  $('#exam').onchange = async e => { if (e.target.value) { await api(`/api/set/${id}/exam`, {exam: e.target.value}); dirty = true; } };
+  if ($('#prog')) $('#prog').onclick = () => go('/progress/' + id);
+  document.querySelectorAll('[data-go]').forEach(b => b.onclick = () => go(`/${b.dataset.go}/${id}`));
+  document.querySelectorAll('[data-m]').forEach(b => b.onclick = () => {
+    const m = b.dataset.m;
+    if (m === 'study' || d.units.length < 2) return go(`/session/${id}/${m}`);
+    $('#pickunit').innerHTML = `<div class="chips" style="margin-top:.6rem">${d.units.filter(u => m === 'ponder' || u.cards).map(u => `<button data-u="${esc(u.unit)}" title="${esc(titleOf(u))}">${esc(u.unit)}</button>`).join('')}</div>`;
+    document.querySelectorAll('[data-m]').forEach(x => x.classList.toggle('on', x === b && m !== 'study'));
+    document.querySelectorAll('#pickunit button').forEach(x => x.onclick = () => go(`/session/${id}/${m}:${x.dataset.u}`));
+  });
+  document.querySelectorAll('.unit summary button').forEach(b => b.addEventListener('click', e => e.preventDefault()));
+  document.querySelectorAll('[data-ask]').forEach(b => b.onclick = async () => { const k = b.dataset.ask; d.asks = d.asks.includes(k) ? d.asks.filter(x => x !== k) : [...d.asks, k]; b.classList.toggle('on'); await api(`/api/set/${id}/asks`, {asks: d.asks}); });
+  document.querySelectorAll('[data-check]').forEach(b => b.onclick = () => go(`/check/${id}/${b.dataset.check}`));
+  document.querySelectorAll('[data-deck]').forEach(b => b.onclick = () => go(`/deck/${id}/${b.dataset.deck}`));
+  document.querySelectorAll('[data-look]').forEach(b => b.onclick = async () => { b.disabled = true; const r = await api(`/api/set/${id}/look`, {unit: b.dataset.look}); viewSet(id, r.error || null); });
+  document.querySelectorAll('[data-make]').forEach(b => b.onclick = async () => {
+    const lk = d.units.find(x => x.unit === b.dataset.make);
+    if (lk && lk.look && !lk.cards && !confirm(`${plural(lk.look, 'page')} of ${lk.unit} may hold something in a picture. Make cards without it? (Cancel, then open ${lk.unit} to read the pictures first.)`)) return;
+    const u = d.units.find(x => x.unit === b.dataset.make);
+    if (u && u.cards && !confirm(`Make more cards for ${u.unit}? What you have answered is kept.`)) return;
+    b.disabled = true; const r = await api(`/api/set/${id}/make`, {unit: b.dataset.make}); viewSet(id, r.error || null); });
+  document.querySelectorAll('[data-process]').forEach(b => b.onclick = async () => { b.disabled = true; const r = await api(`/api/set/${id}/process`, {unit: b.dataset.process}); viewSet(id, r.error || null); });
+  document.querySelectorAll('[data-bring]').forEach(b => b.onclick = async () => { b.disabled = true; const r = await api(`/api/set/${id}/bring`, {unit: b.dataset.bring}); viewSet(id, r.error || r.said || null); });
+  document.querySelectorAll('[data-follow]').forEach(b => b.onclick = async () => { b.disabled = true; const r = await api(`/api/set/${id}/follow`, {unit: b.dataset.follow}); viewSet(id, r.error || null); });
+  document.querySelectorAll('[data-read]').forEach(b => b.onclick = async () => { b.disabled = true; const r = await api(`/api/set/${id}/make`, {reading: b.dataset.read}); viewSet(id, r.error || null); });
+  const drop = $('#drop'), files = $('#files');
+  $('#choose').onclick = () => files.click();
+  files.onchange = () => pick(files.files);
+  const dir = $('#dir');
+  $('#choosedir').onclick = () => dir.click();
+  dir.onchange = () => pick(dir.files);
+  drop.ondragover = e => { e.preventDefault(); drop.classList.add('over'); };
+  drop.ondragleave = () => drop.classList.remove('over');
+  drop.ondrop = async e => {
+    e.preventDefault(); drop.classList.remove('over');
+    // a dropped folder arrives as an entry to walk; dropped files arrive as files
+    const entries = [...(e.dataTransfer.items || [])].map(i => i.webkitGetAsEntry && i.webkitGetAsEntry()).filter(Boolean);
+    if (!entries.some(x => x.isDirectory)) return pick(e.dataTransfer.files);
+    const out = [];
+    const walk = async (en, path) => {
+      if (en.isFile) { const f = await new Promise((ok, no) => en.file(ok, no)); out.push({f, path: path + f.name}); return; }
+      const rd = en.createReader(); let batch;
+      do { batch = await new Promise((ok, no) => rd.readEntries(ok, no)); for (const x of batch) await walk(x, path + en.name + '/'); } while (batch.length);
+    };
+    for (const en of entries) await walk(en, '');
+    pick(out);
+  };
+  // the lecture a file belongs to, read from its own name first and then from its folders: "L11", never an instructor's "Lecture 9";
+  // with no such label, the number a module, unit, week or chapter carries, shown as a guess to be changed by a tap
+  const unitOf = path => { const m = [...path.matchAll(/(?:^|[^A-Za-z0-9])(L\d{1,2})(?![0-9])/gi)].map(x => x[1].toUpperCase()); if (m.length) return m[m.length - 1]; const g = [...path.matchAll(/(?:^|[^A-Za-z])(?:module|unit|week|topic|part|session|chapter|ch\.?)[ _-]*(\d{1,2})(?![0-9])/gi)].map(x => 'L' + (+x[1])); return g.length ? g[g.length - 1] : null; };
+  // what a folder brings that is not a class material, or would clash with another file, is held back with its reason
+  const HOLD = {
+    kit: 'The Kit’s own files', archive: 'Archived folders', pics: 'Pictures', code: 'Not course files', out: 'Left out', dup: 'Second copies'
+  };
+  let held = [];
+  function why(x) {
+    const segs = x.path.split('/'), dirs = segs.slice(0, -1), n = x.f.name;
+    if (dirs.some(s => /^directives$/i.test(s)) || /(^|[^a-z])(bank|checks)([^a-z]|$)/i.test(n) || /(^|\s)(brief\.md|profile\.json|manifest\.md|register\.md|harness\.md|claude\.md)$/i.test(n) || /session_log/i.test(n)) return 'kit';
+    if (dirs.some(s => s.startsWith('_'))) return 'archive';
+    if (/\.(jpe?g|png|gif|heic|webp|bmp|tiff?)$/i.test(n)) return 'pics';
+    if (/\.(m4a|mp3|wav|mp4|aac|mov|m4v|webm)$/i.test(n)) return 'media';
+    if (/\.(zip|7z|rar|py|sh|js|css|json|jsonl|html?|exe|dmg|pkg)$/i.test(n)) return 'code';
+    return '';
+  }
+  // of two files of one kind for one lecture, the one kept: a PDF over a deck file, a cleaned transcript over an uncorrected one, then one carrying slide marks, then the larger
+  const rank = p => (/\.pdf$/i.test(p.f.name) ? 8 : 0) + (/\(auto\)|uncorrected/i.test(p.f.name) ? 0 : 4) + (p.anchored ? 2 : 0) + p.f.size / 1e12;
+  // WHAT A DROPPED FILE IS. The Kit's sorter reads each
+  // document's place, name and first pages (sorter.py); what that leaves unsure goes to the Kit's own model, once, for the
+  // lot. Every guess is shown and can be changed before anything is filed. Recordings and pictures are judged by place and name.
+  const DOCS = /\.(pdf|docx?|odt|rtf|md|txt|epub|html?|pptx?|key|odp|vtt|srt|pages)$/i;
+  async function pick(list) {
+    let skipped = 0;
+    const all = [...list].map(x => x.f ? x : {f: x, path: x.webkitRelativePath || x.name}).filter(x => {
+      const name = x.f.name, keep = !name.startsWith('.') && !/^(thumbs\.db|desktop\.ini)$/i.test(name) && x.f.size > 0 && !x.path.split('/').some(seg => seg.startsWith('.'));
+      if (!keep) skipped++; return keep;
+    });
+    picked = []; held = [];
+    const rows = [];
+    for (const x of all) { const r = why(x); if (r === 'kit' || r === 'archive') held.push({f: x.f, path: x.path, kind: guess(x.f.name), unit: null, why: r}); else rows.push({f: x.f, path: x.path}); }
+    const say = t => { $('#picked').innerHTML = `<p class="waiting">${esc(t)}</p>`; };
+    const docs = rows.filter(p => DOCS.test(p.f.name) && p.f.size < 80e6), rest = rows.filter(p => !docs.includes(p));
+    for (const [n, p] of docs.entries()) {
+      say(`Reading ${n + 1} of ${docs.length}: ${p.f.name}`);
+      const r = await api(`/api/set/${id}/peek?name=${encodeURIComponent(p.f.name)}&rel=${encodeURIComponent(p.path)}`, p.f, true).catch(() => null);
+      Object.assign(p, r && !r.error ? r : {kind: guess(p.f.name), unit: null, sure: false, why: 'its first pages could not be read here'});
+    }
+    if (rest.length) { const r = await api(`/api/set/${id}/sortnames`, {rels: rest.map(p => p.path)}); rest.forEach((p, k) => Object.assign(p, (r.rows || [])[k] || {kind: guess(p.f.name), unit: null, sure: false, why: ''})); }
+    const unsure = rows.filter(p => !p.sure && p.kind !== 'skip' || (!p.sure && /\.(pdf|docx?|pptx?)$/i.test(p.f.name)));
+    if (unsure.length) {
+      say(`Asking the model about ${plural(unsure.length, 'file')} the names and pages did not settle…`);
+      const r = await api(`/api/set/${id}/sortask`, {items: unsure.map(p => ({rel: p.path, token: p.token || ''}))}).catch(() => ({}));
+      unsure.forEach((p, k) => { const a = (r.rows || [])[k]; if (a) { p.kind = a.kind; if (a.unit) p.unit = a.unit; p.why = 'the model read it' + (p.why ? ` (${p.why})` : ''); p.asked = true; } });
+    }
+    for (const p of rows) {
+      if (p.kind === 'skip') { held.push({...p, why: /screenshot|picture/i.test(p.why || '') ? 'pics' : 'code'}); continue; }
+      if (p.kind === 'past') { picked.push(p); continue; }
+      if (!['reading', 'syllabus'].includes(p.kind) && !p.unit) p.unit = '';
+      picked.push(p);
+    }
+    // two copies of one transcript or syllabus: the better one is kept; two decks of one lecture are both kept, the second after the first
+    const keyOf = p => p.kind === 'syllabus' ? 'syllabus' : p.kind + ' ' + p.unit;
+    const best = {};
+    for (const p of picked) if (['transcript', 'syllabus'].includes(p.kind)) { const k = keyOf(p); if (!best[k] || rank(p) > rank(best[k])) best[k] = p; }
+    const keep = new Set(Object.values(best));
+    picked = picked.filter(p => { if (!['transcript', 'syllabus'].includes(p.kind) || keep.has(p)) return true; held.push({...p, why: 'dup'}); return false; });
+    // in lecture order, each lecture's slides, transcript, notes and recording together; past questions, readings and the syllabus last
+    const ko = {slides: 0, transcript: 1, notes: 2, recording: 3, past: 7, reading: 8, syllabus: 9};
+    picked.sort((a, b) => ((+(a.unit || 'L99').slice(1) || 99) * 10 + ko[a.kind]) - ((+(b.unit || 'L99').slice(1) || 99) * 10 + ko[b.kind]) || a.f.name.localeCompare(b.f.name));
+    pickNote = skipped ? `${plural(skipped, 'file')} left out: hidden or empty.` : '';
+    drawPicked();
+  }
+  let pickNote = '';
+  const mb = n => n < 1e6 ? Math.max(1, Math.round(n / 1e3)) + ' KB' : (n / 1e6).toFixed(n < 1e8 ? 1 : 0) + ' MB';
+  function drawPicked() {
+    const opts = [...lectures.map(u => u.unit), d.next_lecture, ...picked.map(p => p.unit)].filter((v, i, a) => v && a.indexOf(v) === i && /^L\d+$/.test(v)).sort((a, b) => +a.slice(1) - +b.slice(1));
+    const size = picked.reduce((a, p) => a + p.f.size, 0);
+    const groups = Object.keys(HOLD).map(k => [k, held.map((p, i) => [p, i]).filter(([p]) => p.why === k)]).filter(([, g]) => g.length);
+    const need = picked.filter(p => !['reading', 'syllabus', 'past'].includes(p.kind) && !p.unit).length;
+    $('#picked').innerHTML = picked.map((p, i) => `<div class="pickrow"><span title="${esc(p.path || p.f.name)}">${esc(p.f.name)}${p.why ? `<br><small class="meta">${esc(p.why)}</small>` : ''}</span><select data-k="${i}" aria-label="What it is">${Object.keys(KIND).map(k => `<option value="${k}"${p.kind === k ? ' selected' : ''}>${KIND[k]}</option>`).join('')}</select>${['reading', 'syllabus', 'past'].includes(p.kind) ? '<span></span>' : `<select data-u="${i}" aria-label="Which lecture">${p.unit ? '' : '<option value="" selected>Which lecture?</option>'}${opts.map(o => `<option${p.unit === o ? ' selected' : ''}>${o}</option>`).join('')}<option value="+">Other…</option></select>`}<button class="icon" data-out="${i}" aria-label="Leave out">${icon('x')}</button></div>`).join('')
+      + (picked.length ? `<p><button class="go addall" id="addall"${need ? ' disabled' : ''}>Add ${plural(picked.length, 'file')}</button> <span class="meta" id="adding">${need ? `Say which lecture for ${plural(need, 'file')}.` : mb(size)}</span></p>` : '')
+      + (groups.length ? `<details class="more"><summary>${plural(held.length, 'file')} left out</summary>${groups.map(([k, g]) => `<h3>${esc(HOLD[k])}</h3>${g.slice(0, 40).map(([p, i]) => `<div class="pickrow"><span title="${esc(p.path)}">${esc(p.f.name)}</span><button data-in="${i}">Add it</button></div>`).join('')}${g.length > 40 ? `<p class="meta">and ${g.length - 40} more</p>` : ''}`).join('')}</details>` : '');
+    document.querySelectorAll('#picked [data-k]').forEach(b => b.onchange = () => { picked[b.dataset.k].kind = b.value; drawPicked(); });
+    document.querySelectorAll('#picked [data-u]').forEach(b => b.onchange = () => { let v = b.value; if (v === '+') v = (prompt('Lecture label, such as L12') || '').trim().toUpperCase(); if (v) picked[b.dataset.u].unit = v; drawPicked(); });
+    document.querySelectorAll('#picked [data-out]').forEach(b => b.onclick = () => { const [p] = picked.splice(+b.dataset.out, 1); held.push({...p, why: 'out'}); drawPicked(); });
+    document.querySelectorAll('#picked [data-in]').forEach(b => b.onclick = () => { const [p] = held.splice(+b.dataset.in, 1); p.why = 'added by you'; if (p.kind === 'skip') p.kind = 'notes'; if (!['reading', 'syllabus', 'past'].includes(p.kind) && !p.unit) p.unit = ''; picked.push(p); drawPicked(); });
+    if ($('#addall')) document.querySelectorAll('#picked .addall').forEach(x => x.onclick = async () => {
+      document.querySelectorAll('#picked .addall').forEach(y => y.disabled = true); const out = [];
+      for (const [n, p] of picked.entries()) { $('#adding').textContent = `Adding ${n + 1} of ${picked.length}: ${p.f.name}…`; const r = await api(`/api/set/${id}/upload?name=${encodeURIComponent(p.f.name)}&kind=${p.kind}&unit=${encodeURIComponent(p.unit || '')}${p.token ? '&staged=' + encodeURIComponent(p.token) : ''}`, p.token ? '' : p.f, true).catch(() => ({error: 'It did not arrive. The connection was cut, or the file is too large.'})); out.push({t: p.f.name + ': ' + (r.error || r.said), bad: !!r.error || /could not|cannot|not added|already holds|Nothing was added|no text|Say what|needs a label/i.test(r.said || 'cannot')}); }
+      picked = []; held = []; const bad = out.filter(x => x.bad), good = out.length - bad.length; viewSet(id, (good ? `${plural(good, 'file')} added.` : '') + (bad.length ? (good ? '\n' : '') + bad.map(x => x.t).join('\n') : ''));
+    });
+  }
+  if (working) timer = setInterval(async () => { const n = await api(`/api/set/${id}/about`); if (!n.jobs.some(j => j.state === 'working')) viewSet(id); }, 5000);
+  else if (!processing && d.preparing && d.preparing.lectures.some(x => x.state === 'working' || x.state === 'queued')) timer = setInterval(async () => { const n = await api(`/api/set/${id}/about`); if (JSON.stringify(n.preparing) !== JSON.stringify(d.preparing)) viewSet(id); }, 20000);
+  else if (processing) timer = setInterval(async () => { const n = await api(`/api/set/${id}/about`); const was = JSON.stringify(d.units.map(u => u.process && u.process.state && u.process.state.stage)), now = JSON.stringify(n.units.map(u => u.process && u.process.state && u.process.state.stage)); if (was !== now) viewSet(id); }, 8000);
+}
+
+/* ---------- the deck, for reading ---------- */
+async function viewDeck(id, unit) {
+  const d = await api(`/api/set/${id}/deck?unit=${encodeURIComponent(unit)}`);
+  if (d.error) return shell(unit, ['The set', '/set/' + id], `<p class="warn">${esc(d.error)}</p>`);
+  const txt = s => esc(s).replace(/\*\*([^*\n]+)\*\*/g, '<b>$1</b>').replace(/^[-•] /gm, '· ');
+  shell(d.course, ['The set', '/set/' + id], `<h1>${esc(unit)} deck</h1>` + d.sections.map(s => `<section class="dk">${s.head ? `<h2>${esc(s.head)}</h2>` : ''}${s.slide ? `<img loading="lazy" alt="${esc(s.head)}" src="${B}/slide/${id}/${s.slide}">` : ''}<div class="dt">${txt(s.body)}</div></section>`).join(''));
+}
+
+/* ---------- the knowledge check ---------- */
+async function viewCheck(id, unit, said) {
+  const U = encodeURIComponent(unit), d = await api(`/api/set/${id}/check?unit=${U}`), back = ['The set', '/set/' + id];
+  if (d.error) return shell(unit, back, `<p class="warn">${esc(d.error)}</p>`);
+  const c = d.check, j = d.jobs.find(x => x.state === 'working'), last = d.jobs[d.jobs.length - 1], key = `check:${id}:${unit}`;
+  const fresh = last && last.unit === unit && ['check', 'marking'].includes(last.what) && last.state === 'failed' && Date.now() / 1000 - last.t < 900;
+  const note = said || (fresh ? last.note : '');
+  const again = () => { timer = setInterval(async () => { const n = await api(`/api/set/${id}/check?unit=${U}`); if (n.jobs && !n.jobs.some(x => x.state === 'working')) viewCheck(id, unit); else if (n.jobs && $('#cwork')) $('#cwork').textContent = (n.jobs.find(x => x.state === 'working').note || j.line || 'Working') + '…'; }, 3000); };
+  const post = async (act, body) => { const r = await api(`/api/set/${id}/${act}`, {unit, ...body}); viewCheck(id, unit, r.error || null); };
+  if (c.none) {
+    shell(d.course, back, `<h1>${esc(unit)} check</h1>${note ? `<div class="note">${esc(note)}</div>` : ''}${j ? `<p class="waiting" id="cwork">${esc(j.note || j.line || 'Working')}…</p>` : c.can ? `<p>About eleven questions. Hand in your handwritten notes with your answers; 80% passes.</p><p><button class="go" id="cbuild">Write the check</button></p>` : `<p>Make the cards for ${esc(unit)} first, or add its slides.</p>`}`);
+    if ($('#cbuild')) $('#cbuild').onclick = () => { $('#cbuild').disabled = true; post('check_build'); };
+    return j ? again() : null;
+  }
+  let kept = {}; try { kept = JSON.parse(localStorage.getItem(key) || '{}'); } catch (e) {}
+  const stamp = c.items.map(i => i.prompt).join('|').length + ':' + c.attempts; if (kept.stamp !== stamp) kept = {stamp, a: {}};
+  const val = i => kept.a[i.n] !== undefined ? kept.a[i.n] : (i.answer || ''), right = i => i.mark && i.mark.right, open = c.items.filter(i => !right(i));
+  let h = `<h1>${esc(c.title || unit + ' check')}</h1>${note ? `<div class="note">${esc(note)}</div>` : ''}${c.said ? `<div class="note">${esc(c.said)}</div>` : ''}`;
+  if (c.score) h += `<p><span class="mark${c.passed ? '' : ' partly'}">${c.passed ? 'Passed' : 'Not yet'}</span> &nbsp;${c.score[0]} of ${c.score[1]}</p>`;
+  c.items.forEach(i => {
+    const ok = right(i);
+    h += `<div class="ci${ok ? ' ok' : ''}"><div class="cp"><b>${i.n}</b> ${esc(i.prompt)}${i.type === 'bonus' ? ' <span class="meta">Bonus</span>' : ''}</div>`;
+    if (ok) h += `<div class="meta">Right: ${esc(i.options ? i.options['ABCDEF'.indexOf(String(i.answer).trim().toUpperCase()[0])] || i.answer : i.answer)}</div>${/^Right on/.test(i.mark.why || '') ? `<div class="meta">${esc(i.mark.why)}</div>` : ''}`;
+    else {
+      h += i.options ? `<div class="quiz" role="radiogroup" style="margin:.5rem 0 0">${i.options.map((o, k) => `<button role="radio" aria-checked="${val(i) === 'ABCDEF'[k]}" data-ci="${i.n}" data-v="${'ABCDEF'[k]}" class="${val(i) === 'ABCDEF'[k] ? 'on' : ''}">${esc(o)}</button>`).join('')}</div>`
+        : `<input data-ct="${i.n}" aria-label="Answer to question ${i.n}" value="${esc(val(i))}" placeholder="${i.type === 'pair' ? 'In order, with commas between' : 'Your answer'}" style="width:100%;margin-top:.5rem">`;
+      if (i.mark) h += `<div class="meta" style="margin-top:.4rem">${i.mark.fresh ? '' : '<span class="warn">Not right.</span> '}${esc(i.mark.why)}${!i.mark.fresh && !i.mark.contested && i.answer ? ` <button class="text" data-cc="${i.n}">I think it’s right</button>` : ''}</div>`;
+    }
+    h += '</div>';
+  });
+  if (open.length) h += `<h2>Your handwritten notes</h2>${c.notes.files.map((f, n) => `<div class="ci" style="display:flex;align-items:center;padding:.2rem .4rem .2rem 1.1rem"><span class="grow">Page ${n + 1}</span><button class="icon" data-nd="${esc(f)}" aria-label="Remove page ${n + 1}">${icon('x')}</button></div>`).join('')}
+    <p><button id="nadd">${c.notes.files.length ? 'Add a page' : 'Add a photo'}</button><input id="nfile" type="file" accept="image/jpeg,image/png,image/webp,application/pdf" multiple hidden></p>
+    <p id="cwarn" class="warn"></p><p><button class="go" id="chand">Hand in</button></p>`;
+  if (c.passed) h += `<p><button class="text" id="cnew">Write a new check</button></p>`;
+  if (j) h = `<h1>${esc(c.title || unit + ' check')}</h1><p class="waiting" id="cwork">${esc(j.note || j.line || 'Working')}…</p><p class="meta">You can leave this page.</p>`;
+  shell(d.course, back, h);
+  if (j) return again();
+  const keep = () => { try { localStorage.setItem(key, JSON.stringify(kept)); } catch (e) {} };
+  document.querySelectorAll('[data-ci]').forEach(b => b.onclick = () => { kept.a[b.dataset.ci] = b.dataset.v; keep(); document.querySelectorAll(`[data-ci="${b.dataset.ci}"]`).forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-checked', x === b); }); });
+  document.querySelectorAll('[data-ct]').forEach(b => b.oninput = () => { kept.a[b.dataset.ct] = b.value; keep(); });
+  document.querySelectorAll('[data-cc]').forEach(b => b.onclick = () => { b.disabled = true; post('check_contest', {n: b.dataset.cc}); });
+  document.querySelectorAll('[data-nd]').forEach(b => b.onclick = () => { b.disabled = true; post('check_notes_drop', {file: b.dataset.nd}); });
+  if ($('#nadd')) {
+    $('#nadd').onclick = () => $('#nfile').click();
+    $('#nfile').onchange = async () => {
+      $('#nadd').disabled = $('#chand').disabled = true; let err = '';
+      for (const f of $('#nfile').files) { $('#cwarn').textContent = `Adding ${f.name}…`; const r = await api(`/api/set/${id}/check_notes?unit=${U}&name=${encodeURIComponent(f.name)}`, f, true).catch(() => ({error: 'It did not arrive.'})); if (r.error) { err = f.name + ': ' + r.error; break; } }
+      viewCheck(id, unit, err || null);
+    };
+    $('#chand').onclick = () => {
+      const a = {}; open.forEach(i => a[i.n] = val(i));
+      if (!c.notes.files.length) { $('#cwarn').textContent = 'Add a photo of your handwritten notes first.'; return; }
+      const blank = open.filter(i => !String(a[i.n]).trim()).length;
+      if (blank && !confirm(`${plural(blank, 'question')} left blank. Hand in anyway?`)) return;
+      $('#chand').disabled = true; post('check_hand', {answers: a});
+    };
+  }
+  if ($('#cnew')) $('#cnew').onclick = () => { if (confirm('Write a new check? This one is replaced; that you passed is kept.')) post('check_build'); };
+}
+
+/* ---------- a session ---------- */
+const MODE = {study: 'Study', learn: 'Learn', ponder: 'Ponder'};
+function fmt(s) {
+  return esc(s).replace(/^Card ([A-Z]+\d+-[A-Za-z]?\d+)(?: \(([^)]*)\))? · (.*)$/m, (m, c, how, q) => `<span class="cid">${c}${how ? ' · ' + (/^again/.test(how) ? 'once more' : how) : ''}</span><span class="q">${q}</span>`)
+    .replace(/^Probe · (.*)$/m, '<span class="cid">Follow-up</span><span class="q">$1</span>').replace(/^Practice (\d+ of \d+) · (.*)$/m, '<span class="cid">$1</span><span class="q">$2</span>').replace(/^Speak to: (.*)$/m, '<span class="q">$1</span>')
+    .replace(/^(Wording: .*|Added, not in this card: .*|Copyedit: .*|Source: .*|slide: .*)$/gm, '<span class="small">$1</span>').replace(/`([^`]+)`/g, '<b>$1</b>');
+}
+// the mark that opens a graded reply, as a badge
+const badge = h => /^HERE\n\n/.test(h) ? '<span class="mark partly">Here’s the answer</span>' + h.slice(6) : h.replace(/^(correct|partly|no)\b[.:]?[ \t]*(?=\n|$|[A-Za-z(])/i, (m, w) => /^no$/i.test(w) && !/^no[.:]?[ \t]*(\n|$)|^no\. /i.test(h) ? m : `<span class="mark ${w.toLowerCase()}">${{correct: 'Correct', partly: 'Partly', no: 'Not quite'}[w.toLowerCase()]}</span>`).replace(/(<\/span>)\s*\n+/, '$1');
+// The grade, the answer and a Correction line stay in view. Every Source line, and the "Read in:" line
+// with what follows it up to the next card, go under one closed button, placed where the first of them stood.
+// A PHONE'S FIRST SCREEN (a recording, 11-23-26): a session opened on a wall of text, the order line and the ids of
+// every card held back, with the card under it. The order line and the held list open folded, like the weights list.
+function folded(t) {
+  const m = t.match(/(^|\n\n)(Order: [^\n]*(?:\nHeld back[^\n]*)?)(?=\n|$)/);
+  if (!m) return folded0(t);
+  const i = m.index + m[1].length;       // how the order is set is in the menu, not over the first card
+  const before = t.slice(0, i).replace(/\n+$/, ''), after = t.slice(i + m[2].length).replace(/^\n+/, '');
+  return [before, after].filter(x => x.trim()).map(folded0).join('\n\n');
+}
+function folded0(t) {
+  // "What comes first": the list opens folded, and what follows it stays in view
+  if (/^Weights, by code/.test(t)) {
+    const ps = t.split(/\n\n+/);
+    return `<details class="ref"><summary>Card order</summary><div>${esc(ps[0])}</div></details>` + (ps.length > 1 ? '\n\n' + ps.slice(1).map(fmt).join('\n\n') : '');
+  }
+  const keep = [], refs = []; let at = -1, reading = false;
+  const mark = n => { if (at < 0) at = n; };
+  for (const p of t.split(/\n\n+/)) {
+    // 11-23-26: a part's prompt in the concept walk begins a block as a card does; it was folded under Canon Ref. and the
+    // walk looked stopped ("questions not progressing")
+    if (/^(Card [A-Z]+\d+-|Probe · |Practice \d+ of |Concept \d+ of \d+ in |[A-Z]+\d+ · concept \d+ of |The concepts of [A-Z]+\d+ are walked)/.test(p)) reading = false;
+    if (!reading && /^\W*Read in\s*:/i.test(p)) reading = true;
+    if (reading) { mark(keep.length); refs.push(p); continue; }
+    const k = [];
+    for (const l of p.split('\n')) {
+      if (/^\W*Source\s*:/i.test(l)) { mark(keep.length + (k.join('').trim() ? 1 : 0)); refs.push(l.trim()); continue; }
+      const m = /^(Card |\W*Correction\s*:)/i.test(l) ? null : l.match(/^(.*?\S)\s+(Source:\s.*)$/);
+      if (m) { k.push(m[1]); mark(keep.length + 1); refs.push(m[2]); continue; }
+      k.push(l);
+    }
+    if (k.join('').trim()) keep.push(k.join('\n'));
+  }
+  if (!refs.length) return fmt(t);
+  const parts = keep.map(fmt);
+  parts.splice(Math.min(at, parts.length), 0, `<details class="ref"><summary>Canon Ref.</summary><div>${refs.map(esc).join('\n\n')}</div></details>`);
+  return parts.join('\n\n');
+}
+const SAID = {unk: 'I don\u2019t know'}, HIDE = /^((?:\[['"])?waive |concepts\b|end$|skip$|practice\b|stop$|weights$)/i;
+function tidy(x) {
+  if (x.who === 'learner') return HIDE.test(x.text) ? '' : /^escalate:/i.test(x.text) ? 'Escalated \u00b7 ' + x.text.replace(/^escalate:\s*/i, '') : (SAID[x.text.toLowerCase()] || x.text);
+  return x.text.split(/\n\n+/).filter(p => !/^(present:|open check:|mode \w+ · unit|The study gate is closed|Waived:|Name the missing item|The gate is closed|Say log to print the log\.?$|\[(?:short|mc|scenario|list|paired|explain|contrast|compare|tf|essay|label|match|fill)\]$)/.test(p.trim()))
+    .map(p => p.split('\n').filter(l => !/^(Say `weights`|Waive an item by name|Nothing opens on silence)/.test(l)).join('\n')).filter(p => p.trim()).join('\n\n')
+    .replace(/^Practice set \S+: \d+ items?, in the quiz's form.*$\n?/m, '').replace(/^Dropped by the runner's check.*$\n?/m, '').replace(/^Practice set \S+: /m, 'Quiz: ').replace(/^no\s+no answer given\s*/i, 'HERE\n\n').trim();
+}
+function missingLabel(x) {
+  let m = x.match(/^bank for (\S+)/); if (m) return [`${m[1]} has no cards yet`, 'Cards are written from the set’s page.'];
+  if (x === 'dates') return ['No exam date is set', 'Set it on the set’s page.'];
+  if (x === 'syllabus') return ['The syllabus is not here', ''];
+  m = x.match(/^reading: (.*?) \(not in the box\)$/); if (m) return ['Assigned reading not here: ' + m[1], ''];
+  m = x.match(/^(\S+) transcript(.*)$/); if (m) return [`${m[1]} has no lecture transcript`, m[2] ? 'A recording is here; it is not transcribed.' : ''];
+  m = x.match(/^(\S+) slide text(.*)$/); if (m) return [`${m[1]} has no slides${m[2] ? ' that can be read as text' : ''}`, ''];
+  return [x, ''];
+}
+async function viewSession(id, spec) {
+  const [mode, unit] = (spec || 'study').split(':');
+  document.body.classList.add('sitting');
+  app.innerHTML = `<div class="wrap"><header><button class="icon" id="back" aria-label="Back to the set">${icon('back')}</button><span class="t" id="meta"></span><span id="clock"></span><span class="push"></span><span id="use"></span><button class="icon" id="menub" aria-label="More">${icon('more')}</button></header><div id="talk"></div><div id="slide"></div><footer id="foot"></footer></div><dialog id="menu"></dialog>`;
+  $('#menub').onclick = () => { drawMenu(); $('#menu').showModal(); document.activeElement.blur(); }; $('#menu').onclick = e => { if (e.target === $('#menu')) $('#menu').close(); };
+  $('#back').onclick = () => go('/set/' + id);
+  $('#talk').innerHTML = '<p class="turn waiting" id="opening">Opening…</p>';
+  let st = await api(`/api/set/${id}/open`, {mode, unit: unit || null}), busy = false, conf = null, shown = 0;
+  const talk = $('#talk'); if (!talk) return; if ($('#opening')) $('#opening').remove();
+  // THE TALK STAYS AT ITS END (11-23-26): the page scrolled to the end and then drew the footer, which took the last six
+  // lines back, so a session opened with its card out of view; the keyboard did the same. While the learner has not
+  // scrolled up by hand, every change in the talk's height goes back to the end.
+  let pinned = true;
+  let touched = 0;       // only the learner's own scrolling lets go of the end; a scroll the page's layout caused does not
+  ['touchstart', 'touchmove', 'touchend', 'wheel', 'mousedown', 'keydown'].forEach(e => talk.addEventListener(e, () => { touched = Date.now(); }, {passive: true}));
+  talk.addEventListener('scroll', () => { if (Date.now() - touched < 3000) pinned = talk.scrollHeight - talk.scrollTop - talk.clientHeight < 60; });
+  const pin = () => { if (pinned) talk.scrollTop = talk.scrollHeight; };
+  if (window.ResizeObserver) new ResizeObserver(pin).observe(talk);
+  // THE KEYBOARD (11-23-26): with it up and a slide showing, the card's text had two lines. While it is up on a phone
+  // the slide, the strip and the header's second line step aside. It is read from the visible height falling well
+  // under the tallest it has been at this width.
+  const vv = window.visualViewport; let tall = 0, wide = 0;
+  const kb = () => {
+    const w = $('.wrap'); if (!w || !vv) return;
+    if (Math.abs(vv.width - wide) > 40) { wide = vv.width; tall = 0; }
+    tall = Math.max(tall, vv.height);
+    const up = innerWidth <= 820 && vv.height < tall - 150;
+    w.classList.toggle('kb', up);
+    w.style.height = up && vv.height < innerHeight - 50 ? vv.height + 'px' : '';     // Safari keeps the page tall behind the keyboard
+    if (up && vv.height < innerHeight - 50) window.scrollTo(0, 0);
+    pin();
+  };
+  if (vv) { vv.onresize = kb; kb(); }
+  async function say(text, quiet) {
+    if (busy) return; busy = true; draw();
+    if (!quiet) { const w = document.createElement('div'); w.className = 'turn waiting'; w.id = 'wait'; w.textContent = st.gate && st.open ? 'Reading…' : 'One moment…'; const cb = document.createElement('button'); cb.textContent = 'Cancel'; cb.onclick = async () => { cb.disabled = true; await api(`/api/set/${id}/cancel`, {}); }; w.appendChild(cb); talk.appendChild(w); talk.scrollTop = talk.scrollHeight; }
+    const r = await api(`/api/set/${id}/say`, Array.isArray(text) ? {texts: text, text: text[0]} : {text});
+    // one press sends once: the buttons stay off a moment after the reply, so a second tap on the same spot does nothing
+    if (quiet === undefined && /^(weights|practice|skip|end|unk)$/.test(text)) await new Promise(ok => setTimeout(ok, 900));
+    busy = false; conf = null; if (!r.error) st = r; draw(r.error);
+    setTimeout(strip, 1500);
+  }
+  // THE SITTING. The clock is one press in the header, and what the calls have spent stands beside it ("add a live usage meter",
+  // 11-22-26); the rest of what the old strip said is in the menu, and a part that does not answer is said there.
+  let info = [], tie = null;
+  const usd = x => '$' + (x || 0).toFixed(2), kk = n => n >= 1000 ? (n / 1000).toFixed(n >= 100000 ? 0 : 1) + 'k' : String(n);
+  async function strip() {
+    if (!$('#clock')) return;
+    const [d, u] = await Promise.all([api(`/api/set/${id}/sitting`), api(`/api/set/${id}/usage`)]);
+    if (!$('#clock')) return;
+    info = []; tie = null;
+    const s = (u && u.sitting) || {calls: 0};
+    $('#use').textContent = s.calls ? usd(s.usd) : ''; $('#use').title = 'Model use this sitting, at API prices';
+    if (u && !u.error) info.push(['Model use', s.calls ? `${plural(s.calls, 'call')}, ${kk(s.in + s.cache_read + s.cache_write)} in, ${kk(s.out)} out · ${usd(s.usd)}` : 'none yet'], ['Today, all sets', usd(u.kit_today && u.kit_today.usd)]);
+    $('#clock').innerHTML = '';
+    if (d && !d.error && d.on) {
+      // what the clock did is shown without a reload
+      if (!busy && d.bench && d.bench.turns != null && st && !st.error && !st.none && ((d.bench.open === false) !== !!st.closed || d.bench.turns < shown || d.bench.turns > st.shown.length)) {
+        const n = await api(`/api/set/${id}/state`);
+        if (!busy && n && !n.error && !n.none) { if (n.shown.length < shown) { shown = 0; talk.innerHTML = ''; } st = n; draw(); }
+      }
+      const b = d.bench, c = d.clock, l = d.ledger, live = b.open && !st.closed, paused = b.sitting && b.sitting.paused;
+      if (b.sitting && b.sitting.said && !/^0 /.test(b.sitting.said)) info.push(['This sitting', b.sitting.said]);
+      if (!d.piece) { if (d.has_ledger) { if (d.pieces && d.pieces.length) tie = d.pieces; else info.push([d.ledger_name || 'Ledger', d.pieces ? 'no open work to tie this set to' : 'did not answer']); } }
+      else {
+        if (d.has_clock) {
+          if (!c) info.push([d.clock_name || 'Clock', 'did not answer; your answers are kept']);
+          else {
+            info.push([d.clock_name || 'Clock', `${c.said} in all${c.on ? ', running' : paused ? ', paused' : live ? ', starts with your next answer' : ''}`]);
+            if (d.can_pause && live && (c.on || paused)) {
+              $('#clock').innerHTML = `<button class="icon" id="pz" aria-label="${c.on ? 'Pause' : 'Resume'} the clock" title="${c.on ? 'Pause' : 'Resume'} · ⌃⌥⌘P">${icon(c.on ? 'pause' : 'play')}</button>`;
+              $('#pz').onclick = async () => { $('#pz').disabled = true; const r = await api(`/api/set/${id}/${c.on ? 'pause' : 'resume'}`, {}); if (r.error) alert(r.error); setTimeout(strip, 1200); };
+            }
+          }
+        }
+        if (d.has_ledger) { if (!l || l.error) info.push([d.ledger_name || 'Ledger', (l && l.error) || 'did not answer']); else { info.push([l.title, 'due ' + day(l.due)]); if (l.portion) info.push(['Today', l.portion.said]); if (l.stale) info.push([d.ledger_name || 'Ledger', 'not answering; last read ' + clock(new Date(l.read_at).getTime() / 1000)]); } }
+      }
+    }
+  }
+  function drawMenu() {
+    const m = $('#menu'), say1 = (w, t) => `<button data-mm="${w}"${busy ? ' disabled' : ''}>${t}</button>`, live = st.gate && !st.closed;
+    m.innerHTML = `<div class="list">${live && st.mode === 'study' && !st.practice && !st.ending ? say1('concepts', 'Walk the big ideas') + say1('practice', 'Quick quiz') + say1('weights', 'See the card order') : ''}${st.practice ? say1('stop', 'Stop the quiz') : ''}${live ? say1('end', st.ending ? 'Finish now' : 'Finish') : ''}</div>
+      ${tie ? `<h3>Keep time for</h3><div class="acts"><select id="tiepick" class="grow">${tie.map(p => `<option value="${esc(p.id)}"${p.likely ? ' selected' : ''}>${esc(p.title)}</option>`).join('')}</select><button id="tiego">Set</button></div>` : ''}
+      <dl>${[[MODE[st.mode] || '', (st.units || []).join(', ')], ...info, ['Graded by', String(st.model || '').replace(/^claude -p \((.*)\)$/, '$1')]].map(([a, b]) => `<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`).join('')}</dl>`;
+    m.querySelectorAll('[data-mm]').forEach(b => b.onclick = () => { m.close(); say(b.dataset.mm); });
+    if ($('#tiego')) $('#tiego').onclick = async () => { const r = await api(`/api/set/${id}/piece`, {piece: $('#tiepick').value}); if (r.error) alert(r.error); m.close(); strip(); };
+  }
+  strip(); timer = setInterval(strip, 5000);
+  function draw(err) {
+    if ($('#wait') && !busy) $('#wait').remove();
+    if (st.error || st.none) { $('#talk').innerHTML = `<p class="turn">${esc(st.error || 'No session is open.')}</p>`; return; }
+    $('#meta').textContent = st.practice ? 'Quick quiz · ' + st.practice : (st.crash ? 'Crash course' : MODE[st.mode]) + (st.mode !== 'study' ? ' · ' + st.units.join(', ') : '');
+    for (; shown < st.shown.length; shown++) { const x = st.shown[shown], t = tidy(x); if (!t) continue; const div = document.createElement('div'); div.className = 'turn ' + (x.who === 'learner' ? 'learner' : 'runner'); div.innerHTML = x.who === 'learner' ? fmt(t) : badge(folded(t)); talk.appendChild(div); }
+    const last = [...st.shown].reverse().find(x => x.slide), pic = last && !st.practice && !st.closed && st.gate;
+    $('.wrap').classList.toggle('pic', !!pic);
+    $('#slide').innerHTML = pic ? `<img src="${B}${last.slide}" alt="The slide this comes from">` : '';
+    if (pic) { const im = $('#slide img'); im.onload = () => pin(); im.onclick = () => im.classList.toggle('big'); }
+    const ts = [...talk.querySelectorAll('.turn')], me = ts.map(x => x.classList.contains('learner')).lastIndexOf(true);
+    ts.forEach((x, n) => x.classList.toggle('old', n < me));
+    pinned = true; talk.scrollTop = talk.scrollHeight;
+    const f = $('#foot');
+    if (st.closed) { f.innerHTML = `<div class="under"><button class="go" id="seeprog">See progress</button><button id="again2">Back to the set</button></div>`; $('#seeprog').onclick = () => go('/progress/' + id); $('#again2').onclick = () => go('/set/' + id); return; }
+    if (!st.gate && st.mode !== 'ponder') {
+      f.innerHTML = ''; const none = st.missing.filter(x => /^bank for/.test(x)).length === st.units.length;
+      talk.innerHTML = `<div class="gate"><h1>${none ? 'No cards yet' : 'Ready?'}</h1><p class="meta">${st.missing.length ? `${plural(st.missing.length, 'thing')} from your course ${st.missing.length === 1 ? 'isn’t' : 'aren’t'} here. You can start without ${st.missing.length === 1 ? 'it' : 'them'}.` : ''}</p>${err ? `<p class="warn">${esc(err)}</p>` : ''}<button class="go" id="wall"${busy ? ' disabled' : ''}>${busy ? 'Starting…' : 'Start'}</button>
+        ${st.missing.length ? `<details class="more"><summary>What’s missing</summary>${st.missing.map(x => `<div class="row">${esc(missingLabel(x)[0])}</div>`).join('')}</details>` : ''}</div>`;
+      // one request, each waiver its own turn (11-20-26); an app still running the code before it takes `text` alone, and the rest go one by one
+      if ($('#wall')) $('#wall').onclick = async () => { const xs = [...st.missing]; await say(xs.map(x => 'waive ' + x), true); for (const x of xs) if (!st.gate && st.missing.includes(x)) await say('waive ' + x, true); };
+      return;
+    }
+    if ($('.gate')) $('.gate').remove();
+    const card = st.open && !st.practice, keep = $('#in') ? $('#in').value : '';
+    // a part of the concept walk waits for an account: no card is open, and the box says what it is for
+    const acct = !card && !st.practice && /(^|\n)Speak to: /.test(((st.shown[st.shown.length - 1] || {}).text) || '');
+    // a quiz's choices are the buttons themselves, so the letters are not read in one place and pressed in another
+    const lastT = ((st.shown[st.shown.length - 1] || {}).text) || '', quiz = st.practice ? st.choices.map(c => [c, (lastT.match(new RegExp('^' + c + '\\. (.*)$', 'm')) || [])[1] || c]) : null;
+    if (quiz) { const q = [...talk.querySelectorAll('.turn.runner')].pop(); if (q && st.choices.length > 2) q.innerHTML = q.innerHTML.replace(/(\n|<\/span>)\s*[A-D]\. [^\n<]*/g, '$1'); }
+    f.innerHTML = quiz ? `<div class="quiz">${quiz.map(([c, w]) => `<button data-say="${esc(c)}">${esc(w[0].toUpperCase() + w.slice(1))}</button>`).join('')}</div>${err ? `<p class="warn">${esc(err)}</p>` : ''}<textarea id="in" hidden></textarea><button id="send" hidden></button>` : (st.choices.length ? `<div class="under" style="margin:0 auto .5rem">${st.choices.map(c => `<button class="go" data-say="${esc(c)}">${esc(c)}</button>`).join('')}</div>` : '')
+      + `<div class="ask"><textarea id="in" aria-label="Your answer" placeholder="${st.practice ? 'Tap a choice' : st.locate ? 'Where is that from?' : st.mode === 'ponder' ? 'What are you thinking about?' : card && st.open.stage === 'explain' ? 'Explain it in your own words' : card ? 'Your answer' : acct ? 'In your own words' : 'Ask anything'}"${busy ? ' disabled' : ''}></textarea><button class="go" id="send" aria-label="Send"${busy ? ' disabled' : ''}>${icon('up')}</button></div>
+      <div class="under">${card || acct ? `<button data-say="unk">I don’t know</button>` : ''}${card ? `<button data-c="sure" class="sure${conf === 'sure' ? ' on' : ''}">I’m sure</button><button data-c="unsure" class="sure${conf === 'unsure' ? ' on' : ''}">Not sure</button>` : ''}${st.skip ? '<button data-say="skip">Skip</button>' : ''}${err ? `<span class="warn">${esc(err)}</span>` : ''}<span class="push"></span>${st.practice ? '' : `<button id="esc" title="Send what you wrote as a note about the Kit, a mark or the material. It isn’t graded."${busy ? ' disabled' : ''}>Escalate</button>`}</div>`;
+    $('#in').value = keep; if (!busy) $('#in').focus();
+    const send = () => { const t = $('#in').value.trim(); if (!t) return; $('#in').value = ''; const c = card && conf ? ' ' + conf : ''; conf = null; say(t + c); };
+    $('#send').onclick = send;
+    // Escalate (11-19-26): what is written goes as a message with the last three passes, never as an answer
+    if ($('#esc')) $('#esc').onclick = () => { const t = $('#in').value.trim(); if (!t) { $('#in').placeholder = 'What’s wrong? Then press Escalate'; $('#in').focus(); return; } $('#in').value = ''; conf = null; say('escalate: ' + t); };
+    $('#in').onkeydown = e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(); } };
+    f.querySelectorAll('[data-say]').forEach(b => { b.disabled = busy; b.onclick = () => say(b.dataset.say); });
+    f.querySelectorAll('[data-c]').forEach(b => b.onclick = () => { conf = conf === b.dataset.c ? null : b.dataset.c; draw(); });
+    // Sure and Not sure belong to the answer being written: they cannot be pressed with nothing written or while a mark is being read
+    const marks = () => f.querySelectorAll('[data-c]').forEach(b => { b.disabled = busy || !$('#in').value.trim(); }) || f.classList.toggle('writing', !!$('#in').value.trim());
+    $('#in').oninput = marks; marks();
+  }
+  draw();
+}
+
+/* ---------- where it stands ---------- */
+async function viewProgress(id, said) {
+  const [d, a] = await Promise.all([api(`/api/set/${id}/progress`), api(`/api/set/${id}/about`)]);
+  if (d.error) return shell('', ['The set', '/set/' + id], `<p class="warn">${esc(d.error)}</p>`);
+  const A = d.answers, n = d.estimate.answers;
+  let h = `<h1>Progress</h1>`;
+  if (said) h += `<div class="note">${esc(said)}</div>`;
+  if (!n) h += `<p class="meta">Nothing yet. Answer a few cards first.</p>`;
+  else {
+    h += `${bar(a.tally)}<div class="stats"><div><b>${d.cards.asked}<span class="meta"> / ${d.cards.all}</span></b>cards seen</div><div><b>${pct(A.first_right)}</b>right first time</div><div><b>${A.later ? pct(A.later_right) : '–'}</b>right later</div><div><b>${pct(d.estimate.share)}</b>estimate today${n < 30 ? ', too early to trust' : ''}</div></div>`;
+    if (!d.estimate.exams_checked) h += `<p class="meta">The estimate has never been checked against a real score. Add yours below to test it.</p>`;
+    if (d.weak.length) h += `<h2>Missed more than once</h2>${d.weak.map(w => `<div class="row">${esc(w.q || w.concept)}</div>`).join('')}`;
+  }
+  h += `@@SCORE@@<h2>Coverage</h2>${d.coverage.map(c => `<div style="display:flex;gap:.9rem;align-items:center;margin:.55rem 0"><b style="min-width:2.2rem">${esc(c.unit)}</b><span class="grow">${c.kind !== 'reading' && c.slides ? `<span class="bar"><i style="width:${100 * c.with_card / c.slides}%"></i></span>` : ''}</span><span class="meta">${plural(c.cards, 'card')}${c.kind !== 'reading' && c.slides ? `, ${c.with_card} of ${c.slides} slides` : ''}</span></div>`).join('')}`;
+  h += `<details class="more"><summary>Can I trust these numbers?</summary>`;
+  const F = d.forecast, G = d.grader, gw = d.jobs.some(j => j.what === 'grader' && j.state === 'working'), P = d.proof;
+  h += `<h3>The cards against real questions</h3><p>${P && P.questions ? `Of ${plural(P.questions, 'real question')}: ${P.total.covered} covered by a card, ${P.total.partly} partly, ${P.total.not} not.` : 'Not checked yet.'} <a href="#/past/${id}">Past exams</a></p>`;
+  h += `<h3>The grader against itself</h3><p>${G ? `Gave the same mark twice on ${pct(G.agree)} of ${plural(G.n, 'answer')}${G.n < 20 ? ', a first look' : ''}.` : 'Not checked yet.'} <button class="text" id="gcheck"${gw || !n ? ' disabled' : ''}>${gw ? 'Checking…' : 'Check it'}</button></p>`;
+  h += `<h3>The forecast</h3><p>${F.n ? `Off by ${F.brier} on ${plural(F.n, 'answer')}; guessing your average is off by ${F.base}. Lower is better. Most of the gain is from telling new cards from returning ones.` : 'No answer to check it on yet.'}</p>`;
+  const lack = d.assigned.filter(x => !x.held);
+  if (lack.length) h += `<h3>Assigned readings not here</h3><p class="meta">${lack.map(x => esc(x.name)).join('; ')}</p>`;
+  h += `<h3>What the card order rests on</h3><p class="meta">${d.units_basis.map(esc).join(' ')}</p></details>`;
+  h = h.replace('@@SCORE@@', `<h2>Real scores</h2>${d.outcomes.map(o => `<div class="row"><b>${pct(o.share)}</b><span class="grow">${o.score} of ${o.of} <span class="meta">· ${day(o.date)}</span></span><span class="meta">${o.estimate == null ? 'no estimate that day' : 'estimate was ' + pct(o.estimate)}</span></div>`).join('')}<div class="row"><input id="os" size="4" inputmode="decimal" placeholder="Score" aria-label="Score" style="width:5.2rem"> of <input id="oo" size="4" inputmode="decimal" placeholder="Total" aria-label="Out of" style="width:5.2rem"><input id="od" type="date" aria-label="Date"><button class="go" id="osave">Save</button></div><p id="oerr" class="warn"></p>`);
+  shell(a.name, ['The set', '/set/' + id], h);
+  $('#gcheck').onclick = async () => { await api(`/api/set/${id}/grader`, {}); viewProgress(id); };
+  if (gw) timer = setInterval(async () => { const p = await api(`/api/set/${id}/progress`); if (!p.jobs.some(j => j.what === 'grader' && j.state === 'working')) viewProgress(id); }, 4000);
+  $('#osave').onclick = async () => { const r = await api(`/api/set/${id}/outcome`, {score: $('#os').value, of: $('#oo').value, date: $('#od').value}); if (r.error) $('#oerr').textContent = r.error; else viewProgress(id, 'Saved.'); };
+}
+
+/* ---------- the course's side of a set (11-18-26): the calendar, past questions, labeling, essays ---------- */
+const enc = encodeURIComponent;
+function jobNotes(jobs) {
+  jobs = (jobs || []).filter(j => j.line);
+  return jobs.map((j, n) => j.state === 'working' ? `<div class="note"><b>${esc(j.line || 'Working')}…</b>${j.note ? '\n' + esc(j.note) : ''}</div>` : n === jobs.length - 1 && Date.now() / 1000 - j.t - (j.took || 0) < 900 ? `<div class="note">${esc(j.note)}</div>` : '').join('');
+}
+function pollJobs(id, jobs, again) {
+  if ((jobs || []).some(j => j.state === 'working')) timer = setInterval(async () => { const a = await api(`/api/set/${id}/about`); if (!a.jobs.some(j => j.state === 'working')) again(); }, 3000);
+}
+const tick = (yes, none) => yes ? 'here' : `<span class="warn">${none || 'none'}</span>`;
+
+async function viewMap(id, said) {
+  const d = await api(`/api/set/${id}/map`);
+  if (d.error) return shell('', ['The set', '/set/' + id], `<p class="warn">${esc(d.error)}</p>`);
+  const busy = d.jobs.some(j => j.state === 'working');
+  let h = `<h1>By week</h1>`;
+  if (said) h += `<div class="note">${esc(said)}</div>`;
+  h += jobNotes(d.jobs);
+  if (!d.syllabus) h += `<div class="note">Add your syllabus on the set’s page to see the weeks.</div>`;
+  else if (!d.calendar) h += `<div class="note">Read the syllabus to see every week and reading.<p><button class="go" id="readcal"${busy ? ' disabled' : ''}>Read the syllabus</button></p></div>`;
+  if (d.said_in_class && d.said_in_class.length) h += `<h2>Said in class about the exam</h2>` + d.said_in_class.map(s => `<div class="row"><div class="grow">${esc(s.text)}<div class="meta">${esc(s.unit)}${s.quotes.map(q => ` · ${esc(q.at)} “${esc(q.words)}”`).join('')}</div></div></div>`).join('');
+  h += `<h2>Weeks</h2>` + (d.rows.length ? d.rows.map(x => {
+    const got = [x.slides && 'slides', x.transcript && 'transcript', x.notes && 'notes'].filter(Boolean), off = !x.meets && !x.in_set, later = !x.past && !x.in_set;
+    return `<details class="unit"><summary><span class="n">${x.week}</span><span class="name">${esc(x.topic || (off ? 'No class' : 'Week ' + x.week))}</span><span class="meta">${off ? '' : later ? day(x.date).slice(0, 5) : x.cards ? plural(x.cards, 'card') : '<span class="warn">no cards</span>'}</span></summary><div class="in"><p class="meta">${[day(x.date), got.length ? 'has ' + got.join(', ') : off || later ? '' : 'nothing here yet', x.assessments.join('; ')].filter(Boolean).map(esc).join(' · ')}</p>${x.readings.map(q => `<p class="${q.held ? '' : 'meta'}">${esc(q.name)}${q.held ? '' : q.optional ? ' · optional' : ' · not here'}</p>`).join('')}</div></details>`;
+  }).join('') : '<p class="meta">None yet.</p>');
+  if (d.missing.length) { const line = m => `<div class="row"><div class="grow">${esc(m.text)}</div><button data-gone="${esc(m.key)}">I don’t have it</button></div>`; h += `<details class="more"><summary>${plural(d.missing.length, 'thing')} missing</summary>${d.missing.map(line).join('')}</details>`; }
+  const f = Object.keys(d.forms || {});
+  if (f.length) h += `<h2>What’s on each exam</h2>` + f.map(k => `<p><b >${esc(k)}</b> ${esc(d.forms[k])}</p>`).join('');
+  if (d.said.length) h += `<details class="more"><summary>${plural(d.said.length, 'thing')} you don’t have</summary>` + d.said.map(s => `<div class="row"><div class="grow meta">${esc(s.key)} · since ${day(s.day)}</div><button data-back="${esc(s.key)}">Ask again</button></div>`).join('') + '</details>';
+  if (d.calendar) h += `<p><button class="text" id="readcal"${busy ? ' disabled' : ''}>Read the syllabus again</button></p>`;
+  shell(d.name, ['The set', '/set/' + id], h);
+  if ($('#readcal')) $('#readcal').onclick = async () => { const r = await api(`/api/set/${id}/calendar`, {}); viewMap(id, r.error || null); };
+  document.querySelectorAll('[data-gone]').forEach(b => b.onclick = async () => { await api(`/api/set/${id}/dismiss`, {key: b.dataset.gone}); viewMap(id); });
+  document.querySelectorAll('[data-back]').forEach(b => b.onclick = async () => { await api(`/api/set/${id}/dismiss`, {key: b.dataset.back, on: false}); viewMap(id); });
+  pollJobs(id, d.jobs, () => viewMap(id));
+}
+
+const VERD = {covered: 'Covered', partly: 'Partly covered', not: 'Not covered'};
+const FORM = {mc: 'multiple choice', tf: 'true or false', short: 'short answer', label: 'labeling', essay: 'essay', match: 'matching', fill: 'fill in'};
+const shown = v => v == null ? '' : Array.isArray(v) ? v.join('; ') : String(v);
+async function viewPast(id, name, said) {
+  const d = await api(`/api/set/${id}/past` + (name ? '?name=' + enc(name) : ''));
+  if (d.error) return shell('', ['The set', '/set/' + id], `<p class="warn">${esc(d.error)}</p>`);
+  const busy = d.jobs.some(j => j.state === 'working');
+  let h = '';
+  if (name && d.one) {
+    const its = d.one.items, wait = its.filter(i => i.ok == null).length;
+    h += `<h1>${esc(d.one.name)}</h1><p class="meta">${plural(its.length, 'question')}${wait ? `. Check that ${wait === 1 ? 'it was' : 'they were'} copied right.` : ''}${d.one.held ? ` ${d.one.held} more ${d.one.held === 1 ? 'is' : 'are'} hidden for a mock exam.` : ''}</p>`;
+    if (said) h += `<div class="note">${esc(said)}</div>`;
+    h += jobNotes(d.jobs);
+    if (wait > 1) h += `<p><button id="rest" class="go">All copied right</button></p>`;
+    if (!its.length) h += `<p class="meta">Nothing read yet.</p>`;
+    its.forEach(i => {
+      const a = i.align;
+      h += `<div class="row" style="align-items:flex-start"><div class="grow"><b >${esc(i.n != null ? i.n : i.id)}</b> <span class="meta">${esc(FORM[i.form] || i.form)}</span>
+        <div>${esc(i.question)}</div>${i.choices.length ? `<div class="meta">${i.choices.map(esc).join(' · ')}</div>` : ''}
+        ${i.correct != null ? `<div class="meta">Answer: ${esc(shown(i.correct))}</div>` : ''}
+        ${a ? `<div class="${a.verdict === 'covered' ? '' : 'warn'}">${VERD[a.verdict]}${a.card ? ` by ${esc(a.card)}` : ''} <span class="meta">${esc(a.why)}</span></div>` : ''}
+        <div class="chips" style="margin-top:.5rem"><button data-ok="${esc(i.id)}" class="${i.ok === true ? 'on' : ''}">Copied right</button><button data-bad="${esc(i.id)}" class="${i.ok === false ? 'on' : ''}">Wrong</button></div></div>
+        ${i.picture ? `<a style="flex:1 1 100%" href="${B}/pic/${id}/past/${enc(d.one.name)}/${enc(i.picture)}" target="_blank"><img src="${B}/pic/${id}/past/${enc(d.one.name)}/${enc(i.picture)}" style="max-width:100%;border-radius:6px" loading="lazy" alt="the page the question was read from"></a>` : ''}</div>`;
+    });
+    shell(d.course, ['Past exams', '/past/' + id], h);
+    if ($('#rest')) $('#rest').onclick = async () => { await api(`/api/set/${id}/past_confirm`, {name, item: 'rest', ok: true}); viewPast(id, name); };
+    document.querySelectorAll('[data-ok]').forEach(b => b.onclick = async () => { await api(`/api/set/${id}/past_confirm`, {name, item: b.dataset.ok, ok: true}); const y = scrollY; await viewPast(id, name); scrollTo(0, y); });
+    document.querySelectorAll('[data-bad]').forEach(b => b.onclick = async () => { await api(`/api/set/${id}/past_confirm`, {name, item: b.dataset.bad, ok: false}); const y = scrollY; await viewPast(id, name); scrollTo(0, y); });
+    return pollJobs(id, d.jobs, () => viewPast(id, name));
+  }
+  h += `<h1>Past exams</h1><p class="meta">Old quizzes, practice tests, sample questions. They shape your cards and become your mock exam.</p>`;
+  if (said) h += `<div class="note">${esc(said)}</div>`;
+  h += jobNotes(d.jobs);
+  d.list.forEach(a => {
+    const r = a.result;
+    h += `<div class="row"><div class="grow"><b>${esc(a.name)}</b><div class="meta">${a.items ? plural(a.items, 'question') : plural(a.files, 'file')}${a.waiting ? `, ${a.waiting} to check` : ''}${a.counted ? ` · ${r.covered} covered, ${r.partly} partly, ${r.not} not` : ''}${a.stale && a.counted ? ' (cards changed since)' : ''}</div></div>
+      <div class="acts">${a.unread ? `<button class="go" data-rd="${esc(a.name)}"${busy ? ' disabled' : ''}>Read it</button>` : ''}${a.ok && d.cards ? `<button data-al="${esc(a.name)}"${busy ? ' disabled' : ''}>Compare with cards</button>` : ''}${a.items ? `<button data-open="${esc(a.name)}">Open</button>` : ''}</div></div>`;
+  });
+  const P = d.proof;
+  if (P.questions) h += `<details class="more"><summary>By lecture</summary><table><tr><th></th><th>Questions</th><th>Covered</th><th>Partly</th><th>Not</th></tr>${P.units.filter(u => u.questions).map(u => `<tr><td>${esc(u.unit)}</td><td>${u.questions}</td><td>${u.result ? u.result.covered : ''}</td><td>${u.result ? u.result.partly : ''}</td><td>${u.result ? u.result.not : ''}</td></tr>`).join('')}</table></details>`;
+  h += `<div class="drop"><input id="pname" placeholder="Name, like Practice test 1" list="pnames"><datalist id="pnames">${d.list.map(a => `<option value="${esc(a.name)}">`).join('')}</datalist> <button class="${d.list.length ? '' : 'go'}" id="pchoose">Add files</button><input id="pfiles" type="file" multiple hidden><div class="meta" id="pnote" style="margin-top:.5rem">Photos, a PDF, Word or text.</div></div>`;
+  shell(d.name, ['The set', '/set/' + id], h);
+  document.querySelectorAll('[data-open]').forEach(b => b.onclick = () => go(`/past/${id}/${enc(b.dataset.open)}`));
+  document.querySelectorAll('[data-rd]').forEach(b => b.onclick = async () => { const r = await api(`/api/set/${id}/past_read`, {name: b.dataset.rd}); viewPast(id, null, r.error || null); });
+  document.querySelectorAll('[data-al]').forEach(b => b.onclick = async () => { const r = await api(`/api/set/${id}/past_align`, {name: b.dataset.al}); viewPast(id, null, r.error || null); });
+  $('#pchoose').onclick = () => { if (!$('#pname').value.trim()) { $('#pnote').innerHTML = '<span class="warn">Give it a name first.</span>'; return; } $('#pfiles').click(); };
+  $('#pfiles').onchange = async () => {
+    const nm = $('#pname').value.trim(), fs = [...$('#pfiles').files]; let n = 0, err = '';
+    for (const f of fs) { $('#pnote').textContent = `Adding ${n + 1} of ${fs.length}…`; const r = await api(`/api/set/${id}/upload?name=${enc(f.name)}&kind=assessment&unit=${enc(nm)}`, f, true); if (r.error) err = r.error; else n++; }
+    if (!err && !busy) await api(`/api/set/${id}/past_read`, {name: nm}); viewPast(id, null, err || null);
+  };
+  pollJobs(id, d.jobs, () => viewPast(id));
+}
+
+async function viewLabels(id, said) {
+  const d = await api(`/api/set/${id}/labels`);
+  if (d.error) return shell('', ['The set', '/set/' + id], `<p class="warn">${esc(d.error)}</p>`);
+  const busy = d.jobs.some(j => j.state === 'working'), ready = d.items.filter(i => i.ready);
+  let h = `<h1>Label</h1>`;
+  if (said) h += `<div class="note">${esc(said)}</div>`;
+  h += jobNotes(d.jobs);
+  h += `<p${ready.length ? '' : ' hidden'}><button class="go start" id="lstart">Start</button></p>`;
+  d.items.forEach(i => {
+    const k = i.key, need = !i.blank ? 'needs the picture without names' : !i.named && !k ? 'needs the picture with names' : '';
+    h += `<details class="unit"><summary><span class="name">${esc(i.item)}</span>${need ? `<span class="meta">${need}</span>` : !k ? `<button class="go" data-rk="${esc(i.item)}"${busy ? ' disabled' : ''}>Read the names</button>` : k.ok === true ? `<span class="meta">${i.tries ? `${i.right} of ${i.tries} right` : 'Ready'}</span>` : '<span class="warn">Check names</span>'}</summary><div class="in" style="padding-left:1rem">
+      ${i.named ? `<a href="${B}/pic/${id}/label/${enc(i.named)}" target="_blank"><img src="${B}/pic/${id}/label/${enc(i.named)}" style="display:block;max-width:100%;margin:0 auto .8rem;border-radius:10px" loading="lazy" alt="The picture with its names"></a>` : ''}
+      ${k ? k.answers.map(a => `<div class="keyrow" data-key="${esc(i.item)}"><span class="meta">${esc(a.mark)}${a.where ? ` · ${esc(a.where)}` : ''}${a.status === 'inferred' ? ' · a guess' : ''}</span><input class="kn" aria-label="Name" value="${esc(a.name)}" data-mark="${esc(a.mark)}" data-status="${esc(a.status)}" data-where="${esc(a.where || '')}"><input class="ka" aria-label="Also accepted" placeholder="or" value="${esc((a.also || []).join(', '))}"></div>`).join('') + `<div class="acts"><button class="go" data-sk="${esc(i.item)}">${k.ok === true ? 'Save' : 'These are right'}</button>${i.named ? `<button class="text" data-rk="${esc(i.item)}"${busy ? ' disabled' : ''}>Read again</button>` : ''}</div>` : ''}</div></details>`;
+  });
+  h += `<div class="drop"><button class="${d.items.length ? '' : 'go'}" id="lchoose">Add pictures</button><input id="lfiles" type="file" accept="image/*" multiple hidden><div class="meta" id="lnote" style="margin-top:.5rem">Two of each: “Heart blank” and “Heart labeled”.</div></div>`;
+  shell(d.name, ['The set', '/set/' + id], h);
+  $('#lstart').onclick = () => go(`/label/${id}`);
+  document.querySelectorAll('[data-rk]').forEach(b => b.onclick = async e => { e.preventDefault(); const r = await api(`/api/set/${id}/label_key`, {item: b.dataset.rk}); viewLabels(id, r.error || null); });
+  document.querySelectorAll('[data-sk]').forEach(b => b.onclick = async () => {
+    const answers = [...document.querySelectorAll(`[data-key="${CSS.escape(b.dataset.sk)}"]`)].map(r => ({mark: r.querySelector('.kn').dataset.mark, status: r.querySelector('.kn').dataset.status, where: r.querySelector('.kn').dataset.where, name: r.querySelector('.kn').value, also: r.querySelector('.ka').value.split(',').map(s => s.trim()).filter(Boolean)}));
+    const r = await api(`/api/set/${id}/label_set`, {item: b.dataset.sk, answers, ok: true}); viewLabels(id, r.error || null); });
+  $('#lchoose').onclick = () => $('#lfiles').click();
+  $('#lfiles').onchange = async () => { const fs = [...$('#lfiles').files]; let n = 0, err = ''; for (const f of fs) { $('#lnote').textContent = `Adding ${n + 1} of ${fs.length}…`; const r = await api(`/api/set/${id}/upload?name=${enc(f.name)}&kind=label&unit=`, f, true); if (r.error) err = r.error; else if (/^Name the|^A labeling/.test(r.said || '')) err = r.said; else n++; } viewLabels(id, err || `${plural(n, 'picture')} added.`); };
+  pollJobs(id, d.jobs, () => viewLabels(id));
+}
+async function viewLabel(id, item) {
+  const d = await api(`/api/set/${id}/labels`);
+  if (d.error) return shell('', ['Label', '/labels/' + id], `<p class="warn">${esc(d.error)}</p>`);
+  const it = d.items.find(i => i.item === (item || d.next) && i.ready);
+  if (!it) return shell(d.course, ['Label', '/labels/' + id], `<h1>Nothing to label yet</h1>`);
+  const ks = it.key.answers;
+  let h = `<h1>${esc(it.key.asks || 'Name each marked structure')}</h1><p class="meta">${esc(it.item)}</p>
+    <div class="row" style="align-items:flex-start"><div class="grow" id="lform">${ks.map(k => `<div class="row"><label >${k.where ? esc(k.where[0].toUpperCase() + k.where.slice(1)) : k.mark === 'pin' ? 'The marked structure' : 'Structure ' + esc(k.mark)}</label><input class="grow la" data-mark="${esc(k.mark)}" autocomplete="off" autocapitalize="off" spellcheck="false"></div>`).join('')}
+      <p><button class="go" id="lcheck">Check</button> <button id="lskip">Skip</button></p><div id="lres"></div></div>
+      <div class="grow" id="lpic"><img src="${B}/pic/${id}/label/${enc(it.blank)}" style="max-width:100%;border-radius:6px" alt="the picture, with its marks unnamed"></div></div>`;
+  shell(d.course, ['Label', '/labels/' + id], h);
+  const first = document.querySelector('.la'); if (first) first.focus();
+  const others = () => { const r = d.items.filter(i => i.ready && i.item !== it.item); return r.length ? r[Math.floor(Math.random() * r.length)].item : it.item; };
+  $('#lskip').onclick = () => viewLabel(id, others());
+  const check = async () => {
+    const answers = {}; document.querySelectorAll('.la').forEach(i => answers[i.dataset.mark] = i.value);
+    const r = await api(`/api/set/${id}/label_answer`, {item: it.item, answers});
+    if (r.error) { $('#lres').innerHTML = `<p class="warn">${esc(r.error)}</p>`; return; }
+    const R = r.result;
+    $('#lres').innerHTML = R.marks.map(m => `<p><b >${m.where ? esc(m.where) + ' · ' : m.mark === 'pin' ? '' : esc(m.mark) + ' · '}${m.verdict === 'correct' ? 'correct' : m.verdict === 'no_answer' ? 'no answer' : 'no'}</b>${m.how === 'spelling' ? ' <span class="meta">(taken as a misspelling of the name)</span>' : ''}. The key: ${esc(m.name)}${m.also.length ? ' (' + m.also.map(esc).join(', ') + ')' : ''}${m.status === 'inferred' ? ' <span class="warn meta">a guess</span>' : ''}${m.verdict === 'wrong' ? `<br><span class="meta">You wrote: ${esc(m.typed)}</span>` : ''}</p>`).join('') + `<p><button class="go" id="lnext">Next picture</button>${R.right ? '' : ' <button id="lagain">This one again</button>'}</p>`;
+    if (R.named) $('#lpic').innerHTML = `<img src="${B}/pic/${id}/label/${enc(R.named)}" style="max-width:100%;border-radius:6px" alt="the picture, named">`;
+    document.querySelectorAll('.la').forEach(i => i.disabled = true); $('#lcheck').disabled = true;
+    $('#lnext').onclick = () => viewLabel(id); if ($('#lagain')) $('#lagain').onclick = () => viewLabel(id, it.item);
+    $('#lnext').focus();
+  };
+  $('#lcheck').onclick = check;
+  document.querySelectorAll('.la').forEach((i, n, all) => i.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); n + 1 < all.length ? all[n + 1].focus() : check(); } });
+}
+
+const STAT = {stated: 'Got it', partly: 'Partly', missing: 'Missing', contradicted: 'Says otherwise'};
+async function viewEssays(id, open, said) {
+  const d = await api(`/api/set/${id}/essays`);
+  if (d.error) return shell('', ['The set', '/set/' + id], `<p class="warn">${esc(d.error)}</p>`);
+  const busy = d.jobs.some(j => j.state === 'working');
+  const p = open && d.prompts.find(x => x.id === open);
+  if (p) {
+    const mine = d.attempts.filter(a => a.prompt === p.id);
+    let h = `<h1 style="font:600 1.42rem/1.36 var(--read)">${esc(p.text)}</h1>
+      <textarea id="ebody" style="width:100%;height:18rem" placeholder="Write here"></textarea><p><button class="go" id="emark">Mark it</button> <span class="meta" id="ecount"></span></p><div id="eres"></div>`;
+    if (mine.length) h += `<h2>Before</h2>` + mine.map(a => `<p class="meta">${esc(a.t.slice(0, 10))} · ${a.words} words · ${a.counts.stated} of ${a.counts.stated + a.counts.partly + a.counts.missing + a.counts.contradicted} points</p>`).join('');
+    shell(d.course, ['Essays', '/essays/' + id], h);
+    const key = `essay:${id}:${p.id}`;
+    try { $('#ebody').value = localStorage.getItem(key) || ''; } catch (e) {}
+    const cnt = () => { const n = $('#ebody').value.trim().split(/\s+/).filter(Boolean).length; $('#ecount').textContent = plural(n, 'word'); try { localStorage.setItem(key, $('#ebody').value); } catch (e) {} };
+    $('#ebody').oninput = cnt; cnt();
+    $('#emark').onclick = async () => {
+      $('#emark').disabled = true; $('#eres').innerHTML = `<p class="waiting">Marking…</p>`;
+      const r = await api(`/api/set/${id}/essay_mark`, {id: p.id, answer: $('#ebody').value});
+      $('#emark').disabled = false;
+      if (r.error) { $('#eres').innerHTML = `<p class="warn">${esc(r.error)}</p>`; return; }
+      const a = r.attempt, c = a.counts;
+      $('#eres').innerHTML = `<h2>${c.stated} of ${plural(a.points.length, 'point')}${c.partly ? `, ${c.partly} in part` : ''}</h2>`
+        + a.points.map(x => `<div class="row" style="align-items:flex-start"><div class="grow"><b class="${x.status === 'stated' ? '' : 'warn'}">${STAT[x.status]}</b> · ${esc(x.point)}<div class="meta">${esc(x.unit)}: “${esc(x.quote)}”</div>${x.answer ? `<div class="meta">Your words: “${esc(x.answer)}”</div>` : ''}</div></div>`).join('')
+        + (a.unsupported.length ? `<h2>Not in your sources</h2>` + a.unsupported.map(u => `<p>${esc(u.claim)} <span class="meta">${esc(u.note)}</span></p>`).join('') + `<p class="meta">That doesn’t make it wrong.</p>` : '')
+        + '';
+    };
+    return;
+  }
+  let h = `<h1>Essays</h1>`;
+  if (said) h += `<div class="note">${esc(said)}</div>`;
+  h += jobNotes(d.jobs);
+  d.prompts.forEach(x => { h += `<div class="row"><div class="grow">${esc(x.text)}<div class="meta">${[x.source === 'the instructor' ? '' : 'not from your instructor', x.units.join(', '), x.last ? `last time ${x.last.stated} points, ${x.last.missing} missing` : ''].filter(Boolean).map(esc).join(' · ')}</div></div><div class="acts"><button class="go" data-w="${x.id}">Write</button><button data-del="${x.id}">Remove</button></div></div>`; });
+  h += `<h2>Add one</h2><textarea id="ptext" style="width:100%;height:5rem" placeholder="Paste or write an essay question"></textarea>
+    <div class="chips" style="margin:.5rem 0"><span class="meta">About</span>${d.units.map(u => `<button data-pu="${esc(u)}">${esc(u)}</button>`).join('')}</div>
+    <div class="chips"><button class="go" id="padd">Add</button><button id="paddme">Add as my own</button><button class="text" id="pwrite"${busy || !d.units.length ? ' disabled' : ''}>Write me four</button></div><p class="warn" id="perr"></p>`;
+  shell(d.name, ['The set', '/set/' + id], h);
+  document.querySelectorAll('[data-w]').forEach(b => b.onclick = () => go(`/essays/${id}/${b.dataset.w}`));
+  document.querySelectorAll('[data-del]').forEach(b => b.onclick = async () => { await api(`/api/set/${id}/essay_drop`, {id: b.dataset.del}); viewEssays(id); });
+  document.querySelectorAll('[data-pu]').forEach(b => b.onclick = () => b.classList.toggle('on'));
+  const add = async inst => { const r = await api(`/api/set/${id}/essay_add`, {text: $('#ptext').value, units: [...document.querySelectorAll('[data-pu].on')].map(b => b.dataset.pu), instructor: inst}); if (r.error) $('#perr').textContent = r.error; else viewEssays(id); };
+  $('#padd').onclick = () => add(true); $('#paddme').onclick = () => add(false);
+  $('#pwrite').onclick = async () => { const r = await api(`/api/set/${id}/essay_write`, {}); viewEssays(id, null, r.error || null); };
+  pollJobs(id, d.jobs, () => viewEssays(id));
+}
+
+/* ---------- worked problems: fresh numbers each time, marked by arithmetic (12-15-26) ---------- */
+async function viewProblems(id, one, said) {
+  const d = await api(`/api/set/${id}/problems`);
+  if (d.error) return shell('', ['The set', '/set/' + id], `<p class="warn">${esc(d.error)}</p>`);
+  const busy = d.jobs.some(j => j.state === 'working');
+  if (one && d.items.length) {
+    const r0 = await api(`/api/set/${id}/problem_pose`, {id: one === 'next' ? null : one}), p = r0.problem;
+    if (!p) return viewProblems(id, null, r0.error || 'That problem is gone.');
+    shell(d.course, ['Problems', '/problems/' + id], `<p class="q" style="white-space:pre-wrap;margin:1rem 0 1.4rem">${esc(p.q)}</p>
+      ${p.asks.map((a, n) => `<div class="row"><label  for="pa${n}">${esc(a.ask)}<span class="meta"> · ${a.places ? plural(a.places, 'decimal') : 'whole number'}</span></label><input id="pa${n}" class="grow pa" inputmode="text" autocomplete="off"></div>`).join('')}
+      <p><button class="go" id="pcheck">Check</button> <button id="pshow">Show me</button></p><div id="pres"></div>`);
+    const first = $('.pa'); first.focus();
+    const mark = async blank => {
+      const r = await api(`/api/set/${id}/problem_mark`, {id: p.id, seed: p.seed, answers: blank ? [] : [...document.querySelectorAll('.pa')].map(x => x.value)});
+      if (r.error) { $('#pres').innerHTML = `<p class="warn">${esc(r.error)}</p>`; return; }
+      const R = r.result;
+      $('#pres').innerHTML = R.rows.map(x => `<p>${x.said ? `<span class="mark ${x.right ? '' : 'no'}">${x.right ? 'Correct' : 'Not quite'}</span> ` : ''}${esc(x.ask)}: <b>${esc(x.answer)}</b></p>`).join('')
+        + `<h3>How</h3>${R.steps.map(x => `<p>${esc(x)}</p>`).join('')}<p class="meta">${esc(R.unit)}: “${esc(R.quote)}”</p><p><button class="go" id="pnext">Next</button> <button id="pagain">Same, new numbers</button></p>`;
+      document.querySelectorAll('.pa').forEach(x => x.disabled = true); $('#pcheck').disabled = $('#pshow').disabled = true;
+      $('#pnext').onclick = () => viewProblems(id, 'next'); $('#pagain').onclick = () => viewProblems(id, p.id); $('#pnext').focus();
+    };
+    $('#pcheck').onclick = () => [...document.querySelectorAll('.pa')].some(x => x.value.trim()) ? mark(false) : ($('#pres').innerHTML = '<p class="warn">Write an answer first.</p>');
+    $('#pshow').onclick = () => mark(true);
+    document.querySelectorAll('.pa').forEach((x, n, all) => x.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); n + 1 < all.length ? all[n + 1].focus() : $('#pcheck').click(); } });
+    return;
+  }
+  let h = `<h1>Problems</h1>`;
+  if (said) h += `<div class="note">${esc(said)}</div>`;
+  h += jobNotes(d.jobs) + `<p${d.items.length ? '' : ' hidden'}><button class="go start" id="pstart">Start</button></p>`;
+  d.items.forEach(i => { h += `<div class="row"><div class="grow"><b >${esc(i.title)}</b><div class="meta">${esc(i.unit)}${i.tries ? ` · ${i.right} of ${i.tries} right` : ''}</div></div><div class="acts"><button data-p="${esc(i.id)}">Try</button><button class="icon" data-pd="${esc(i.id)}" aria-label="Remove">${icon('x')}</button></div></div>`; });
+  h += d.units.length ? `<h2>${d.items.length ? 'More' : 'Make some'}</h2><div class="chips">${d.units.map(u => `<button class="${d.items.length ? '' : 'go'}" data-pw="${esc(u.unit)}"${busy ? ' disabled' : ''}>From ${esc(u.unit)}</button>`).join('')}</div>` : '<p class="meta">Nothing in this set needs calculating.</p>';
+  shell(d.name, ['The set', '/set/' + id], h);
+  $('#pstart').onclick = () => go(`/problems/${id}/next`);
+  document.querySelectorAll('[data-p]').forEach(b => b.onclick = () => go(`/problems/${id}/${b.dataset.p}`));
+  document.querySelectorAll('[data-pd]').forEach(b => b.onclick = async () => { await api(`/api/set/${id}/problem_drop`, {id: b.dataset.pd}); viewProblems(id); });
+  document.querySelectorAll('[data-pw]').forEach(b => b.onclick = async () => { b.disabled = true; const r = await api(`/api/set/${id}/problem_write`, {unit: b.dataset.pw}); viewProblems(id, null, r.error || null); });
+  pollJobs(id, d.jobs, () => viewProblems(id));
+}
+
+/* ---------- the mock exam: real past questions, nothing marked until it is handed in (12-15-26) ---------- */
+const half = x => Number.isInteger(x) ? x : x.toFixed(1);
+function mockMarked(id, s, course) {
+  let h = `<h1>${half(s.score)} of ${s.of}</h1><p class="meta">${[s.clean ? '' : 'Some of these you may have seen, so it reads high.', s.estimate != null ? `The Kit had guessed ${pct(s.estimate)}; this is ${pct(s.of ? s.score / s.of : null)}.` : ''].filter(Boolean).join(' ')}</p>`;
+  s.rows.forEach(r => { h += `<div class="row" style="align-items:flex-start"><div class="grow"><span class="mark ${r.mark === 'right' ? '' : r.mark === 'part' ? 'partly' : 'no'}">${r.mark === 'right' ? 'Correct' : r.mark === 'part' ? 'Partly' : 'No'}</span><p>${esc(r.question)}</p>${r.mark === 'right' ? '' : `<p>${r.said ? `You: ${esc(r.said)}<br>` : ''}<b>${esc(r.right_answer)}</b></p>`}${r.why ? `<div class="meta">${esc(r.why)}</div>` : ''}${r.quote ? `<div class="meta">${esc(r.unit)}: “${esc(r.quote)}”</div>` : ''}</div><button class="text" data-ms="${esc(r.key)}" title="This question was copied wrong">Leave out</button></div>`; });
+  shell(course, ['Mock exam', '/mock/' + id], h);
+  document.querySelectorAll('[data-ms]').forEach(b => b.onclick = async () => { const r = await api(`/api/set/${id}/mock_strike`, {id: s.id, key: b.dataset.ms}); if (r.sitting) { const y = scrollY; mockMarked(id, r.sitting, course); scrollTo(0, y); } });
+}
+async function viewMock(id, sub, said) {
+  const d = await api(`/api/set/${id}/mock` + (sub ? '?id=' + enc(sub) : ''));
+  if (d.error) return shell('', ['The set', '/set/' + id], `<p class="warn">${esc(d.error)}</p>`);
+  if (sub && d.sitting) return mockMarked(id, d.sitting, d.course);
+  if (d.open) {
+    const P = d.open, K = `mock:${id}:${P.id}`; let A = {}; try { A = JSON.parse(localStorage.getItem(K) || '{}'); } catch (e) {}
+    const done = () => P.items.filter(i => Array.isArray(A[i.n]) ? A[i.n].length : String(A[i.n] == null ? '' : A[i.n]).trim()).length;
+    const keep = () => { try { localStorage.setItem(K, JSON.stringify(A)); } catch (e) {} $('#mcount').textContent = `${done()} of ${P.items.length} answered`; };
+    let h = `<h1>Mock exam</h1>${said ? `<div class="note">${esc(said)}</div>` : ''}`;
+    P.items.forEach((i, k) => {
+      const ch = i.form === 'tf' && !i.choices.length ? ['true', 'false'] : i.choices;
+      h += `<div class="row" style="align-items:flex-start"><div class="grow"><b >${k + 1}</b> <span style="white-space:pre-wrap">${esc(i.question)}</span>${i.bank.length ? `<div class="meta">${i.bank.map(esc).join(' · ')}</div>` : ''}`
+        + (ch.length ? `${i.many ? '<div class="meta">More than one is right.</div>' : ''}<div role="${i.many ? 'group' : 'radiogroup'}">${ch.map((c, n) => `<label style="display:block;padding:.3rem 0"><input type="${i.many ? 'checkbox' : 'radio'}" name="m${i.n}" data-mq="${i.n}" data-many="${i.many ? 1 : ''}" value="${n}"${(i.many ? (A[i.n] || []).includes(n) : A[i.n] === n) ? ' checked' : ''}> ${esc(c)}</label>`).join('')}</div>` : `<input class="grow" style="width:100%;margin-top:.3rem" data-mt="${i.n}" value="${esc(A[i.n] || '')}" autocomplete="off" aria-label="Your answer to question ${k + 1}">`) + `</div></div>`;
+    });
+    h += `<p><button class="go" id="mhand">Finish</button> <span class="meta" id="mcount"></span> <button class="text" id="maway">Discard</button></p><div id="mres"></div>`;
+    shell(d.name, ['The set', '/set/' + id], h); keep();
+    document.querySelectorAll('[data-mq]').forEach(x => x.onchange = () => { const n = x.dataset.mq; A[n] = x.dataset.many ? [...document.querySelectorAll(`[data-mq="${n}"]:checked`)].map(y => +y.value) : +x.value; keep(); });
+    document.querySelectorAll('[data-mt]').forEach(x => x.oninput = () => { A[x.dataset.mt] = x.value; keep(); });
+    $('#mhand').onclick = async () => {
+      const left = P.items.length - done(); if (left && !confirm(`${plural(left, 'question')} ${left === 1 ? 'has' : 'have'} no answer. Finish anyway?`)) return;
+      $('#mhand').disabled = true; $('#mres').innerHTML = '<p class="waiting">Marking…</p>';
+      const r = await api(`/api/set/${id}/mock_hand`, {id: P.id, answers: A});
+      if (r.error) { $('#mhand').disabled = false; $('#mres').innerHTML = `<p class="warn">${esc(r.error)}</p>`; return; }
+      try { localStorage.removeItem(K); } catch (e) {} go(`/mock/${id}/${r.sitting.id}`);
+    };
+    $('#maway').onclick = async () => { if (!confirm('Discard this mock exam and its answers?')) return; await api(`/api/set/${id}/mock_away`, {id: P.id}); try { localStorage.removeItem(K); } catch (e) {} viewMock(id); };
+    return;
+  }
+  const busy = d.jobs.some(j => j.state === 'working');
+  let h = `<h1>Mock exam</h1>`;
+  if (said) h += `<div class="note">${esc(said)}</div>`;
+  h += jobNotes(d.jobs);
+  if (!d.questions) h += `<p class="meta">Add an old test or sample questions first.</p><p><button class="go" id="mpast">Add a past exam</button></p>`;
+  else {
+    const n0 = Math.min(20, Math.max(1, d.fresh || d.keyed));
+    h += d.keyed ? `<p class="meta">${d.fresh ? `${plural(d.fresh, 'question')} you haven’t seen.` : 'You may have seen these questions, so a score will read high.'}</p><button class="go start" id="${d.fresh ? 'mgo' : 'mall'}">Start</button><p class="meta"><label>Questions <input id="mn" type="number" min="1" max="80" value="${n0}" style="width:5rem"></label>${d.fresh && d.keyed > d.fresh ? ' <button class="text" id="mall">Use every question</button>' : ''}</p>` : '<p class="meta">None of these questions has an answer yet.</p>';
+    if (d.unkeyed) h += `<div class="row"><span class="grow">${plural(d.unkeyed, 'question')} without an answer</span><button id="mkeys"${busy ? ' disabled' : ''}>Find ${d.unkeyed === 1 ? 'it' : 'them'} in my material</button></div>`;
+    h += `<details class="more"><summary>Options</summary><label style="display:flex;gap:.6rem;align-items:center"><input type="checkbox" id="mhold"${d.holding ? ' checked' : ''} style="width:1.2rem;height:1.2rem"> Keep half the questions back so the mock is a fair test</label></details>`;
+  }
+  if (d.sittings.length) h += `<h2>Before</h2>` + d.sittings.map(s => `<div class="row"><div class="grow"><b>${half(s.score)} of ${s.of}</b> <span class="meta">· ${day(s.t.slice(0, 10))}${s.clean ? '' : ' · some seen before'}</span></div><button data-mo="${esc(s.id)}">Open</button></div>`).join('');
+  shell(d.name, ['The set', '/set/' + id], h);
+  if ($('#mpast')) $('#mpast').onclick = () => go('/past/' + id);
+  if ($('#mkeys')) $('#mkeys').onclick = async () => { const r = await api(`/api/set/${id}/mock_keys`, {}); viewMock(id, null, r.error || null); };
+  const start = clean => async () => { const r = await api(`/api/set/${id}/mock_start`, {n: +$('#mn').value || 20, clean}); viewMock(id, null, r.error || null); };
+  if ($('#mgo')) $('#mgo').onclick = start(true); if ($('#mall')) $('#mall').onclick = start(false);
+  if ($('#mhold')) { $('#mhold').onchange = async () => { await api(`/api/set/${id}/mock_hold`, {on: !d.holding}); viewMock(id); }; }
+  document.querySelectorAll('[data-mo]').forEach(b => b.onclick = () => go(`/mock/${id}/${b.dataset.mo}`));
+  pollJobs(id, d.jobs, () => viewMock(id));
+}
+
+route();
+</script>
+<!-- Radio, an optional music page beside the Kit: its page control. It adds a Radio
+     button at the lower right. It plays in this browser only when the Kit is opened at its https address. -->
+<script>/* Radio's button, only where instance.json names a Radio (12-17-26: it was written in here, so every copy of the Kit reached for one machine) */
+if (RADIO_HOME) { const s = document.createElement('script'); s.src = RADIO_HOME + '/radio/control.js'; s.defer = true; document.head.appendChild(s); }</script>
+</body>
+</html>

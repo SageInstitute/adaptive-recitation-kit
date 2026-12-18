@@ -1,0 +1,8 @@
+# To tell speakers apart. It needs a Python environment of its own (speech.speakers_python): it takes a newer av than faster-whisper can.
+# The model, pyannote/speaker-diarization-community-1, asks for a free Hugging Face account: accept its terms, then `hf auth login`.
+# It runs on an NVIDIA card only.
+pyannote.audio==4.0.7
+torch==2.15.0
+torchaudio==2.11.1
+av==19.0.2
+numpy==2.5.4

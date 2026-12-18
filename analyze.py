@@ -35,7 +35,7 @@ The analyzer never reads clinical or personal content; keep logs to course mater
 """
 import argparse, collections, datetime as dt, json, os, sys, tempfile
 
-VERSION = "1.6"
+VERSION = "1.8"
 SCORE = {"correct": 1.0, "partial": 0.5, "wrong": 0.0, "none": 0.0}
 ALIASES = {"partly": "partial", "no": "wrong", "miss": "wrong", "missed": "wrong", "blank": "none",
            "unk": "none", "right": "correct", "yes": "correct", "ok": "correct"}
@@ -100,6 +100,17 @@ def load(path):
                 continue
             e["_seq"] = len(events)
             events.append(e)
+    # a `strike` line (register v1.15) takes one attempt out of every count: a mark the grader got wrong, named by its
+    # item and its time. Both lines stay in the file; the attempt is not handed on.
+    # A strike reaches only the attempts written before it: a corrected mark logged after the strike, in the same second,
+    # stands.
+    if any(e.get("type") == "strike" for e in events):
+        kept = []
+        for e in events:
+            if e.get("type") == "strike":
+                kept = [k for k in kept if not (k.get("type") == "attempt" and k.get("item") == e.get("item") and k.get("t") == e.get("at"))]
+            kept.append(e)
+        events = kept
     return events, problems
 
 
@@ -193,12 +204,16 @@ def build(events, cfg, today=None, exam=None):
     seen = set()
     for a in attempts:
         st = a.get("stage")
-        if st not in ("cold", "retry", "probe", "review"):
+        if st not in ("cold", "retry", "probe", "review", "again"):
             st = "retry" if a["item"] in seen else "cold"
         a["stage"] = st
         if st != "probe":
             seen.add(a["item"])
 
+    # v1.7: `again` is a missed card asked again at once, with the correction just read. It is kept in the record and
+    # counted on its own; it is no evidence of recall, so it moves no box, no mastery, no retirement and no accuracy.
+    agains = [a for a in attempts if a["stage"] == "again"]
+    attempts = [a for a in attempts if a["stage"] != "again"]
     cards = [a for a in attempts if a["stage"] != "probe"]          # "cards" = non-probe attempts
     # v1.6: lag in days for review attempts, from the line or from the dates of this and the item's previous attempt
     last_day = {}
@@ -384,7 +399,34 @@ def build(events, cfg, today=None, exam=None):
         best = max(best, run)
     max_run = best
 
+    # v1.8: the forecast check. The runner logs, with each answer, the chance it gave beforehand that the answer would be
+    # right. Each forecast was made before its answer from earlier lines only, so this is a test on answers the forecast
+    # had not seen. The Brier score is the mean squared distance between forecast and outcome (0 is perfect). It is set
+    # against the plainest forecaster there is: the running share of right answers so far. Skill above 0 means the
+    # runner's forecast knew more than that; at or below 0 it knew nothing more, and an order built on it is no better
+    # than the weights alone.
+    fx = [a for a in attempts if isinstance(a.get("predicted"), (int, float)) and a["stage"] != "probe"]
+    run_s, run_n, b_own, b_base = 0.0, 0, 0.0, 0.0
+    for a in attempts:
+        if a["stage"] == "probe":
+            continue
+        if a in fx:
+            base = (run_s + 1.0) / (run_n + 2.0)
+            b_own += (a["predicted"] - a["score"]) ** 2
+            b_base += (base - a["score"]) ** 2
+        run_s += a["score"]; run_n += 1
+    bins = []
+    for lo, hi in ((0.0, 0.34), (0.34, 0.5), (0.5, 0.66), (0.66, 1.01)):
+        rows = [a for a in fx if lo <= a["predicted"] < hi]
+        if rows:
+            bins.append({"from": lo, "to": min(hi, 1.0), "n": len(rows), "forecast": round(mean(a["predicted"] for a in rows), 3),
+                         "happened": round(mean(a["score"] for a in rows), 3)})
+    forecast = {"n": len(fx), "brier": round(b_own / len(fx), 4) if fx else None, "brier_base": round(b_base / len(fx), 4) if fx else None,
+                "skill": round(1.0 - b_own / b_base, 3) if fx and b_base > 0 else None, "bins": bins}
+
     stats = {
+        "forecast": forecast,
+        "again": {"n": len(agains), "right": sum(1 for a in agains if a["score"] == 1.0), "items": len({a["item"] for a in agains})},
         "n_attempts": len(attempts), "n_cards": len(cards), "n_items": len(items), "n_signals": len(signals),
         "cold": {"n": len(cold), "acc": acc(cold), "last4": acc(cold[-4:]) if cold else None},
         "retry_short": {"n": len(short), "acc": acc(short)}, "retry_long": {"n": len(long_), "acc": acc(long_)},
@@ -645,6 +687,9 @@ def render_brief(R, rules, queue, overlay, cfg, today):
     L.append("")
     L.append("Generated %s by analyze.py v%s. Data: %d attempts on %d items (%d cards, %d probes), %d learner signals." %
              (today.isoformat(), VERSION, S["n_attempts"], S["n_items"], S["n_cards"], S["probe"]["n"], S["n_signals"]))
+    if S.get("again", {}).get("n"):
+        L.append("Asked again at once after a miss: %d answer(s) on %d card(s), %d right. These are not counted above or in any box: "
+                 "an answer given right after the correction is not recall." % (S["again"]["n"], S["again"]["items"], S["again"]["right"]))
     if R["exam"]:
         L.append("Exam: %s (%d days)." % (R["exam"].isoformat(), (R["exam"] - today).days))
     reg = overlay.get("register") if overlay else None
@@ -673,6 +718,17 @@ def render_brief(R, rules, queue, overlay, cfg, today):
         if G["mode"] == "learn":
             L.append("- learn stall: %s%s" % ("YES" if G["learn_stall"] else "no",
                      " (previous unit %s known %s)" % (G["prev_unit"], G["prev_known"]) if G["prev_unit"] else ""))
+    F = S.get("forecast") or {}
+    if F.get("n"):
+        L.append("")
+        L.append("## The forecast check")
+        if F["n"] < 30:
+            L.append("- %d answers carry a forecast. Under 30 that is too few to say whether the forecast holds; the numbers below are shown and prove nothing yet." % F["n"])
+        L.append("- Before each of %d answers the runner logged the chance it would be right. Brier score %.3f (0 is perfect); the running share of right answers alone scores %.3f." % (F["n"], F["brier"], F["brier_base"]))
+        if F.get("skill") is not None:
+            L.append("- Skill %.2f: %s" % (F["skill"], "the forecast knew more than the running share did." if F["skill"] > 0.02 else "the forecast knew no more than the running share. An order built on it is no better than the weights alone."))
+        for b in F["bins"]:
+            L.append("- Forecast %.0f%% to %.0f%%: %d answers, forecast %.0f%% on average, %.0f%% happened." % (100 * b["from"], 100 * b["to"], b["n"], 100 * b["forecast"], 100 * b["happened"]))
     L.append("")
     L.append("## Settings for the next block")
     L.append("- **Mode:** %s%s" % (mode, " (%s; %s)" % (rr["evidence"], rr["strength"]) if rr else ""))
@@ -890,6 +946,15 @@ def cmd_selftest(_):
     le = build([A("c1", "k1", "wrong", "cold"), A("c0", "k0", "wrong"), A("c0", "k0", "wrong"), A("c0", "k0", "wrong"),
                 A("c1", "k1", "correct", "retry")], cfg)
     assert [x["lag"] for x in le["attempts"] if x["item"] == "c1"] == [None, 1], le["attempts"]
+    # v1.7: an answer given at once after the correction moves no box and is counted apart
+    ag = build([A("c1", "k1", "wrong", "cold"), A("c1", "k1", "partial", "again"), A("c1", "k1", "correct", "again")], cfg)
+    assert ag["items"]["c1"]["box"] == 1 and not ag["items"]["c1"]["retired"] and ag["stats"]["n_cards"] == 1, ag["items"]["c1"]
+    assert ag["stats"]["again"] == {"n": 2, "right": 1, "items": 1} and ag["stats"]["cold"]["acc"] == 0.0, ag["stats"]["again"]
+    # v1.8: the forecast check, in order, against the running share
+    fl = build([A("c%d" % i, "k%d" % i, v, "cold", predicted=p) for i, (v, p) in enumerate([("correct", 0.9), ("wrong", 0.1), ("correct", 0.8), ("wrong", 0.2)])], cfg)
+    F = fl["stats"]["forecast"]
+    assert F["n"] == 4 and abs(F["brier"] - 0.025) < 1e-9 and F["skill"] > 0.8 and len(F["bins"]) == 2, F
+    assert build([A("c1", "k1", "wrong", "cold")], cfg)["stats"]["forecast"] == {"n": 0, "brier": None, "brier_base": None, "skill": None, "bins": []}
     mi = build([A("c1", "k1", "wrong", "cold", open_item="c2")], cfg)
     assert mi["stats"]["misaddressed"] == 1 and any("open_item" in p_ for p_ in mi["problems"])
     rules = {r["id"]: r for r in evaluate_rules(R, cfg)}
@@ -950,8 +1015,8 @@ def cmd_selftest(_):
     # v1.6: review at a delay, calibration, the final pass, the gate's proof, the verdict audit
     ev6 = [{"type": "meta", "session": "s1", "date": "2026-10-01", "mode": "study", "register": "1.6", "exam": "2026-10-20",
             "materials": {"present": ["dates (\"Midterm 2026-10-20\")", "slides"], "missing": [], "waived": []}},
-           A("L5-01", "coart", "correct", confidence="sure", answer="two sounds overlapping"),
-           A("L5-02", "trace", "partial", confidence="sure", answer="rhythm"),
+           A("L5-01", "coart", "correct", confidence="sure", answer="multiple phonemes at once"),
+           A("L5-02", "trace", "partial", confidence="sure", answer="prosody"),
            A("L5-03", "ganong", "correct", confidence="unsure"),
            {"type": "meta", "session": "s2", "date": "2026-10-10", "mode": "study", "register": "1.6", "exam": "2026-10-20",
             "materials": {"present": ["dates (\"Midterm 2026-10-20\")", "slides"], "missing": [], "waived": []}},
@@ -969,7 +1034,7 @@ def cmd_selftest(_):
     assert not any(r["id"] == "R12" for r in r6), "nothing is missing, so R12 is silent"
     q6 = build_queue(g6, dt.date(2026, 10, 15), dt.date(2026, 10, 20))
     assert any(x.get("final") for x in q6), "the final pass lists retired cards within final_days"
-    au = audit_verdicts(g6["attempts"], {"L5-01": {"must": ["sounds"]}, "L5-02": {"must": ["word", "phoneme", "feature"], "must_not": ["prosody"]}})
+    au = audit_verdicts(g6["attempts"], {"L5-01": {"must": ["phoneme"]}, "L5-02": {"must": ["word", "phoneme", "feature"], "must_not": ["prosody"]}})
     assert not any(a["item"] == "L5-01" for a in au) and any(a["item"] == "L5-02" and a["terms_say"] == "wrong" for a in au), au
     # an old log, no register field: the gate is not asked for proof
     old = build([dict(e, register=None) for e in ev6[:4]], cfg, dt.date(2026, 10, 15), None)

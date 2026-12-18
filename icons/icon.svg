@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <!-- The Kit's icon (12-17-26): two study cards, the front one answered. Full bleed, so a phone's mask can round it. -->
+  <rect width="512" height="512" fill="#2b6150"/>
+  <polygon points="140,150 384,116 404,292 160,326" fill="#cfe3da" stroke="#cfe3da" stroke-width="30" stroke-linejoin="round"/>
+  <rect x="112" y="196" width="288" height="198" rx="24" ry="24" fill="#f6f5f1"/>
+  <rect x="148" y="244" width="150" height="20" rx="10" ry="10" fill="#9fbcb0"/>
+  <rect x="148" y="284" width="104" height="20" rx="10" ry="10" fill="#9fbcb0"/>
+  <polygon points="280,336 299,317 322,340 364,290 384,308 322,380" fill="#2b6150"/>
+</svg>

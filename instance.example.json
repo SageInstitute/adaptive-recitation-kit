@@ -1,0 +1,18 @@
+{
+ "_": "Copy this to instance.json and change what is yours. Only library and model are needed. Lines beginning with _ are notes.",
+ "library": "~/Courses",
+ "_library": "A folder with one folder inside it for each class.",
+ "model": {"use": "openai:http://127.0.0.1:8080/v1", "name": "default", "window": 32768},
+ "_model": "use: openai:<address> for any server with that style of address (llama.cpp, Ollama, LM Studio, vLLM), or claude-cli. window: how much it can hold, in tokens. Also: key_env, the name of the environment variable holding a key; session_name, another model for study turns. quick: what to add to a marking call so the model thinks less, in its server's own words, as {\"chat_template_kwargs\": {\"reasoning_effort\": 0.2}}; extra: the same for every call. To read handwritten notes and scans the model must be one that can see.",
+ "host": "127.0.0.1",
+ "port": 8921,
+ "_host": "127.0.0.1 is this machine only. Another address of this machine lets others on that network open the page; it asks for no password.",
+ "speech": {"where": "here", "python": "python3", "model": "large-v3", "device": "cuda"},
+ "_speech": "Where recordings are turned into words: here, or wsl with host user@address for a Windows PC. speakers_python names a Python that has pyannote, to tell speakers apart; leave it out to do without. device cpu works with no NVIDIA card, slowly.",
+ "learner": "Learner",
+ "voice": null,
+ "_voice": "A short recording of your voice, so your questions in class are marked as yours.",
+ "watch": true,
+ "_radio": "Optional: the address of a Radio page that can play beside the Kit. Where set, the page moves there when it answers.",
+ "_watch": "The app sorts each class's Binder folder and starts the lectures found there, every two minutes."
+}
